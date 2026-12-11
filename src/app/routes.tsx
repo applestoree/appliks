@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 
-export const router = createBrowserRouter([
-  { path: '/', element: <CatalogPage /> },
-]);
+export const router = createBrowserRouter(
+  [{ path: '/', element: <CatalogPage /> }],
+  { basename: import.meta.env.BASE_URL },
+);
