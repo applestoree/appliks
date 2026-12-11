@@ -1,0 +1,23 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17202a;
+  background: #f7f8fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.page { width: min(1120px, 100% - 40px); margin: 0 auto; padding: 48px 0; }
+.page-header { margin-bottom: 28px; }
+.eyebrow { color: #566573; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+h1 { margin: 8px 0; font-size: clamp(2rem, 5vw, 3rem); }
+.muted { color: #687581; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+.product-card { overflow: hidden; border: 1px solid #e5e9ed; border-radius: 14px; background: white; }
+.product-card img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #f0f2f4; }
+.product-info { padding: 16px; }
+.product-info h2 { margin: 0; font-size: 1rem; }
+.product-info p { margin: 8px 0 0; }
+.price { font-weight: 700; }
+.error { color: #b42318; }
