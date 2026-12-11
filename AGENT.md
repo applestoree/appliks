@@ -837,7 +837,10 @@ Layout requirements:
 - Do not use fixed, absolute, or sticky positioning for Header, MainContent, BottomNav, or BottomAction.
 - Do not create separate competing root shells for different routes.
 - Route changes must preserve the shared application shell.
-- Use BottomNav for primary navigation screens and BottomAction for context-specific actions such as product purchase or checkout. Render the appropriate one for the current route; do not stack both unless the UX explicitly requires it.
+- BottomNav is the shared primary navigation component for routes that require primary navigation.
+- BottomAction is exclusively the page's primary action button (primary CTA), when that page has a relevant primary action—for example Add to Cart, Buy Now, or Place Order. It is not a navigation bar, a general action menu, or a container for multiple unrelated actions.
+- BottomAction is optional: omit it on pages that do not have a clear primary action. Never render a placeholder or disabled BottomAction merely to fill the bottom region.
+- Render BottomNav or BottomAction according to the current route and UX. Do not show both simultaneously unless a documented page requirement explicitly calls for both.
 - The Admin Dashboard must use the same root shell and layout constraints, with admin-appropriate navigation and actions.
 
 Recommended structural CSS:
@@ -974,7 +977,7 @@ The same AppLayout must be reused for:
 - Account.
 - Admin Dashboard.
 
-Page-specific content belongs inside MainContent. Page-specific primary actions belong in BottomAction when appropriate. Shared navigation belongs in BottomNav.
+Page-specific content belongs inside MainContent. The page's single primary CTA belongs in BottomAction when one exists; otherwise omit BottomAction. Shared navigation belongs in BottomNav.
 
 Do not duplicate headers, root containers, scroll containers, or bottom navigation implementations across route components.
 
