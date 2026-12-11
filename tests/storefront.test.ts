@@ -109,3 +109,44 @@ test('resolves sale prices, galleries, variant groups, and filter/sort correctly
   });
   assert.deepEqual(searched.map((p) => p.id), ['p2']);
 });
+
+test('persists and clears guest checkout profile in localStorage without auth', async () => {
+  const store = new Map<string, string>();
+  Object.defineProperty(globalThis, 'window', {
+    value: {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          store.set(key, value);
+        },
+        removeItem: (key: string) => {
+          store.delete(key);
+        },
+      },
+      dispatchEvent: () => true,
+    },
+    configurable: true,
+  });
+
+  const { readGuestProfile, saveGuestProfile, clearGuestProfile } = await import(
+    '../src/lib/guest-profile.ts'
+  );
+
+  assert.deepEqual(readGuestProfile(), { displayName: '', email: '', phone: '' });
+
+  const saved = saveGuestProfile({
+    displayName: 'Aina Rahman',
+    email: 'aina@example.com',
+    phone: '012-345 6789',
+  });
+  assert.deepEqual(saved, {
+    displayName: 'Aina Rahman',
+    email: 'aina@example.com',
+    phone: '+60123456789',
+  });
+  assert.deepEqual(readGuestProfile(), saved);
+
+  clearGuestProfile();
+  assert.deepEqual(readGuestProfile(), { displayName: '', email: '', phone: '' });
+});
+

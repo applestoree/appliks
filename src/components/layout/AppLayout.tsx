@@ -170,7 +170,7 @@ export function AppLayout() {
             </NavLink>
             <NavLink to="/account" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
               <UserIcon width={20} height={20} />
-              <span>Account</span>
+              <span>Profile</span>
             </NavLink>
           </nav>
         )}

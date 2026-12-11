@@ -1,7 +1,6 @@
 import type { Product, ProductsResponse } from './catalog.types';
 
 const PRODUCTS_API_URL =
-  import.meta.env.VITE_PRODUCTS_API_URL ||
   'https://axednjikcambzbkxyqpp.supabase.co/functions/v1/app-get-products';
 
 export async function getProducts(signal?: AbortSignal): Promise<Product[]> {

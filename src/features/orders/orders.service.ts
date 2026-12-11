@@ -1,20 +1,4 @@
 import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  limit,
-  onSnapshot,
-  query,
-  serverTimestamp,
-  updateDoc,
-  where,
-  writeBatch,
-  type Timestamp,
-} from 'firebase/firestore';
-import { auth, db } from '../../lib/firebase';
-import { handleFirestoreError, OperationType } from '../../lib/firestore-errors';
-import {
   BLUEPRINT_LIMITS,
   clampQuantity,
   clampString,
@@ -39,8 +23,7 @@ export type OrderStatus =
 
 export interface OrderRecord {
   orderId: string;
-  guestToken?: string;
-  customerUid: string | null;
+  guestToken: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -69,14 +52,13 @@ export interface OrderItemRecord {
   lineTotal: number;
 }
 
-export interface StoredGuestOrderRef {
-  orderId: string;
-  guestToken: string;
-  createdAtMs: number;
+interface StoredGuestOrderEntry {
+  order: OrderRecord;
+  items: OrderItemRecord[];
+  idempotencyKey?: string;
 }
 
 export interface PlaceOrderParams {
-  uid: string | null;
   idempotencyKey: string;
   customerName: string;
   customerEmail: string;
@@ -87,47 +69,24 @@ export interface PlaceOrderParams {
 
 export interface PlaceOrderResult {
   orderId: string;
-  guestToken: string | null;
+  guestToken: string;
   whatsappUrl: string;
 }
 
 const WHATSAPP_BUSINESS_NUMBER = '15554861783';
 const GUEST_ORDERS_STORAGE_KEY = 'storefront_guest_orders_v1';
+export const GUEST_ORDERS_EVENT = 'storefront:guest-orders-changed';
+
+function emitGuestOrdersChange() {
+  window.dispatchEvent(new Event(GUEST_ORDERS_EVENT));
+}
 
 export function buildWhatsAppOrderUrl(orderId: string): string {
   const message = `Hello, I would like to confirm my order.\n\nOrder ID: ${orderId}`;
   return `https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-export function readStoredGuestOrderRefs(): StoredGuestOrderRef[] {
-  try {
-    const raw = window.localStorage.getItem(GUEST_ORDERS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((item) => item && typeof item.orderId === 'string' && typeof item.guestToken === 'string')
-      .map((item) => ({
-        orderId: sanitizeId(String(item.orderId)),
-        guestToken: sanitizeId(String(item.guestToken)),
-        createdAtMs: Number(item.createdAtMs ?? 0),
-      }));
-  } catch {
-    return [];
-  }
-}
-
-export function saveStoredGuestOrderRef(ref: StoredGuestOrderRef): void {
-  try {
-    const existing = readStoredGuestOrderRefs().filter((item) => item.orderId !== ref.orderId);
-    const next = [ref, ...existing].slice(0, 20);
-    window.localStorage.setItem(GUEST_ORDERS_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Ignore storage errors safely.
-  }
-}
-
-function generateId(prefix: string, hexBytes = 12): string {
+function generateId(prefix: string, hexBytes = 10): string {
   if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
     const bytes = new Uint8Array(hexBytes);
     crypto.getRandomValues(bytes);
@@ -137,31 +96,64 @@ function generateId(prefix: string, hexBytes = 12): string {
   return `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
 }
 
-function mapOrderDoc(
-  docId: string,
-  data: Record<string, unknown>,
-  guestToken?: string,
-): OrderRecord {
-  const createdAt = data.createdAt as Timestamp | undefined;
-  return {
-    orderId: String(data.orderId ?? docId),
-    guestToken,
-    customerUid: data.customerUid ? String(data.customerUid) : null,
-    customerName: String(data.customerName ?? ''),
-    customerEmail: String(data.customerEmail ?? ''),
-    customerPhone: String(data.customerPhone ?? ''),
-    currency: 'MYR',
-    itemCount: Number(data.itemCount ?? 0),
-    subtotal: Number(data.subtotal ?? 0),
-    total: Number(data.total ?? 0),
-    orderStatus: (data.orderStatus as OrderStatus) ?? 'pending',
-    paymentMethod: (data.paymentMethod as PaymentMethod) ?? 'cash',
-    paymentStatus: String(data.paymentStatus ?? 'unpaid'),
-    paymentProofRef: String(data.paymentProofRef ?? ''),
-    fulfillmentMethod: 'pickup',
-    whatsappConfirmationStatus: String(data.whatsappConfirmationStatus ?? 'awaiting_customer'),
-    createdAtMs: createdAt?.toMillis?.() ?? 0,
-  };
+function readStoredOrderEntries(): StoredGuestOrderEntry[] {
+  try {
+    const raw = window.localStorage.getItem(GUEST_ORDERS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((entry) => entry && entry.order && typeof entry.order.orderId === 'string')
+      .map((entry) => ({
+        order: {
+          orderId: sanitizeId(String(entry.order.orderId)),
+          guestToken: sanitizeId(String(entry.order.guestToken ?? '')),
+          customerName: String(entry.order.customerName ?? ''),
+          customerEmail: String(entry.order.customerEmail ?? ''),
+          customerPhone: String(entry.order.customerPhone ?? ''),
+          currency: 'MYR' as const,
+          itemCount: Number(entry.order.itemCount ?? 0),
+          subtotal: roundCurrency(Number(entry.order.subtotal ?? 0)),
+          total: roundCurrency(Number(entry.order.total ?? 0)),
+          orderStatus: (entry.order.orderStatus as OrderStatus) ?? 'pending',
+          paymentMethod: (entry.order.paymentMethod as PaymentMethod) ?? 'cash',
+          paymentStatus: String(entry.order.paymentStatus ?? 'unpaid'),
+          paymentProofRef: String(entry.order.paymentProofRef ?? ''),
+          fulfillmentMethod: 'pickup' as const,
+          whatsappConfirmationStatus: String(
+            entry.order.whatsappConfirmationStatus ?? 'awaiting_customer',
+          ),
+          createdAtMs: Number(entry.order.createdAtMs ?? 0),
+        },
+        items: Array.isArray(entry.items)
+          ? entry.items.map((item: Partial<OrderItemRecord>) => ({
+              id: sanitizeId(String(item.id ?? item.productId ?? '')),
+              productId: sanitizeId(String(item.productId ?? item.id ?? '')),
+              title: String(item.title ?? ''),
+              size: String(item.size ?? ''),
+              color: String(item.color ?? ''),
+              imageUrl: String(item.imageUrl ?? ''),
+              unitPrice: roundCurrency(Number(item.unitPrice ?? 0)),
+              quantity: clampQuantity(Number(item.quantity ?? 1)),
+              lineTotal: roundCurrency(Number(item.lineTotal ?? 0)),
+            }))
+          : [],
+        idempotencyKey:
+          typeof entry.idempotencyKey === 'string' ? entry.idempotencyKey : undefined,
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredOrderEntries(entries: StoredGuestOrderEntry[]): void {
+  try {
+    const trimmed = entries.slice(0, 50);
+    window.localStorage.setItem(GUEST_ORDERS_STORAGE_KEY, JSON.stringify(trimmed));
+    emitGuestOrdersChange();
+  } catch {
+    // Ignore storage quota errors safely.
+  }
 }
 
 export async function placeValidatedOrder(params: PlaceOrderParams): Promise<PlaceOrderResult> {
@@ -186,56 +178,28 @@ export async function placeValidatedOrder(params: PlaceOrderParams): Promise<Pla
     throw new Error('WhatsApp phone number must follow E.164 format (e.g. +60123456789).');
   }
 
-  const createOrderEndpoint = import.meta.env.VITE_CREATE_ORDER_URL as string | undefined;
-  if (createOrderEndpoint) {
-    const idToken = auth.currentUser ? await auth.currentUser.getIdToken() : null;
-    const response = await fetch(createOrderEndpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
-      },
-      body: JSON.stringify({
-        idempotencyKey: params.idempotencyKey,
-        customerName,
-        customerEmail,
-        customerPhone,
-        paymentMethod: params.paymentMethod,
-        items: params.cartItems.map((item) => ({
-          productId: item.productId,
-          quantity: item.quantity,
-          size: item.size || undefined,
-          color: item.color || undefined,
-        })),
-      }),
-    });
-    if (!response.ok) {
-      const errBody = (await response.json().catch(() => ({}))) as { error?: string };
-      throw new Error(errBody.error || `Order creation failed (HTTP ${response.status}).`);
+  const existingEntries = readStoredOrderEntries();
+  if (params.idempotencyKey) {
+    const duplicate = existingEntries.find(
+      (entry) => entry.idempotencyKey && entry.idempotencyKey === params.idempotencyKey,
+    );
+    if (duplicate) {
+      return {
+        orderId: duplicate.order.orderId,
+        guestToken: duplicate.order.guestToken,
+        whatsappUrl: buildWhatsAppOrderUrl(duplicate.order.orderId),
+      };
     }
-    const result = (await response.json()) as {
-      orderId: string;
-      guestToken: string | null;
-      whatsappUrl: string;
-    };
-    if (result.guestToken) {
-      saveStoredGuestOrderRef({
-        orderId: result.orderId,
-        guestToken: result.guestToken,
-        createdAtMs: Date.now(),
-      });
-    }
-    return result;
   }
 
-  // Revalidate catalog items and authoritative MYR prices directly against live Supabase catalog.
+  // Revalidate catalog items and authoritative MYR prices against live catalog without stock limits.
   const catalog = await getProducts();
   const catalogById = new Map(catalog.map((product) => [product.id, product]));
 
   let itemCount = 0;
   let subtotal = 0;
 
-  const validatedItems = params.cartItems.map((entry) => {
+  const validatedItems: OrderItemRecord[] = params.cartItems.map((entry) => {
     const freshProduct = catalogById.get(entry.productId);
     if (!freshProduct) {
       throw new Error(`Product "${entry.title}" is no longer available in the catalog.`);
@@ -246,9 +210,10 @@ export async function placeValidatedOrder(params: PlaceOrderParams): Promise<Pla
     itemCount += quantity;
     subtotal = roundCurrency(subtotal + lineTotal);
 
+    const productId = sanitizeId(freshProduct.id);
     return {
-      cartDocId: entry.id,
-      productId: sanitizeId(freshProduct.id),
+      id: productId,
+      productId,
       title: clampString(freshProduct.title, BLUEPRINT_LIMITS.TITLE_MAX_LENGTH) || 'Product',
       size: clampString(freshProduct.size, BLUEPRINT_LIMITS.VARIANT_MAX_LENGTH),
       color: clampString(freshProduct.color, BLUEPRINT_LIMITS.VARIANT_MAX_LENGTH),
@@ -260,69 +225,10 @@ export async function placeValidatedOrder(params: PlaceOrderParams): Promise<Pla
   });
 
   const orderId = generateId('ord_', 10);
-  const batch = writeBatch(db);
-
-  if (params.uid) {
-    const orderPath = `orders/${orderId}`;
-    const orderRef = doc(db, 'orders', orderId);
-
-    batch.set(orderRef, {
-      orderId,
-      customerUid: params.uid,
-      customerName,
-      customerEmail,
-      customerPhone,
-      currency: 'MYR',
-      itemCount,
-      subtotal,
-      total: subtotal,
-      orderStatus: 'pending',
-      paymentMethod: params.paymentMethod,
-      paymentStatus: 'unpaid',
-      paymentProofRef: '',
-      fulfillmentMethod: 'pickup',
-      whatsappConfirmationStatus: 'awaiting_customer',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-
-    for (const item of validatedItems) {
-      const itemRef = doc(db, 'orders', orderId, 'items', item.productId);
-      batch.set(itemRef, {
-        orderId,
-        customerUid: params.uid,
-        productId: item.productId,
-        title: item.title,
-        size: item.size,
-        color: item.color,
-        imageUrl: item.imageUrl,
-        unitPrice: item.unitPrice,
-        quantity: item.quantity,
-        lineTotal: item.lineTotal,
-        createdAt: serverTimestamp(),
-      });
-      batch.delete(doc(db, 'users', params.uid, 'cart', item.cartDocId));
-    }
-
-    try {
-      await batch.commit();
-      return {
-        orderId,
-        guestToken: null,
-        whatsappUrl: buildWhatsAppOrderUrl(orderId),
-      };
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, orderPath);
-    }
-  }
-
-  // Guest checkout path secured by unguessable 128-bit guestToken
   const guestToken = generateId('', 16);
-  const orderKey = `${orderId}__${guestToken}`;
-  const guestPath = `guest_orders/${orderKey}`;
-  const guestOrderRef = doc(db, 'guest_orders', orderKey);
+  const whatsappUrl = buildWhatsAppOrderUrl(orderId);
 
-  batch.set(guestOrderRef, {
+  const order: OrderRecord = {
     orderId,
     guestToken,
     customerName,
@@ -338,228 +244,113 @@ export async function placeValidatedOrder(params: PlaceOrderParams): Promise<Pla
     paymentProofRef: '',
     fulfillmentMethod: 'pickup',
     whatsappConfirmationStatus: 'awaiting_customer',
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
+    createdAtMs: Date.now(),
+  };
 
-  for (const item of validatedItems) {
-    const itemRef = doc(db, 'guest_orders', orderKey, 'items', item.productId);
-    batch.set(itemRef, {
-      orderKey,
-      orderId,
-      productId: item.productId,
-      title: item.title,
-      size: item.size,
-      color: item.color,
-      imageUrl: item.imageUrl,
-      unitPrice: item.unitPrice,
-      quantity: item.quantity,
-      lineTotal: item.lineTotal,
-      createdAt: serverTimestamp(),
-    });
-  }
-
-  try {
-    await batch.commit();
-    saveStoredGuestOrderRef({
-      orderId,
-      guestToken,
-      createdAtMs: Date.now(),
-    });
-    return {
-      orderId,
-      guestToken,
-      whatsappUrl: buildWhatsAppOrderUrl(orderId),
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, guestPath);
-  }
-}
-
-export function subscribeToOrders(
-  uid: string,
-  onOrders: (orders: OrderRecord[]) => void,
-  onError: (error: Error) => void,
-) {
-  const path = 'orders';
-  const q = query(collection(db, 'orders'), where('customerUid', '==', uid), limit(25));
-
-  return onSnapshot(
-    q,
-    (snapshot) => {
-      const records = snapshot.docs.map((docSnap) => mapOrderDoc(docSnap.id, docSnap.data()));
-      records.sort((a, b) => b.createdAtMs - a.createdAtMs);
-      onOrders(records);
+  writeStoredOrderEntries([
+    {
+      order,
+      items: validatedItems,
+      idempotencyKey: params.idempotencyKey,
     },
-    (error) => {
-      try {
-        handleFirestoreError(error, OperationType.LIST, path);
-      } catch (wrapped) {
-        onError(wrapped instanceof Error ? wrapped : new Error('Failed to load orders.'));
-      }
-    },
-  );
+    ...existingEntries.filter((entry) => entry.order.orderId !== order.orderId),
+  ]);
+
+  return {
+    orderId,
+    guestToken,
+    whatsappUrl,
+  };
 }
 
-export async function fetchAuthorizedGuestOrders(): Promise<OrderRecord[]> {
-  const refs = readStoredGuestOrderRefs();
-  const loaded: OrderRecord[] = [];
-  for (const ref of refs) {
-    const orderKey = `${sanitizeId(ref.orderId)}__${sanitizeId(ref.guestToken)}`;
-    if (orderKey.length < 40) continue;
-    try {
-      const snap = await getDoc(doc(db, 'guest_orders', orderKey));
-      if (snap.exists()) {
-        loaded.push(mapOrderDoc(ref.orderId, snap.data(), ref.guestToken));
-      }
-    } catch {
-      // Skip invalid or inaccessible guest references.
-    }
-  }
-  loaded.sort((a, b) => b.createdAtMs - a.createdAtMs);
-  return loaded;
+export function fetchLocalGuestOrders(): OrderRecord[] {
+  return readStoredOrderEntries()
+    .map((entry) => entry.order)
+    .sort((a, b) => b.createdAtMs - a.createdAtMs);
 }
 
-export async function fetchOrderWithItems(params: {
+export function fetchOrderWithItems(params: {
   orderId: string;
-  uid: string | null;
   guestToken?: string | null;
-}): Promise<{ order: OrderRecord; items: OrderItemRecord[] } | null> {
+}): { order: OrderRecord; items: OrderItemRecord[] } | null {
   const safeOrderId = sanitizeId(params.orderId);
+  const safeToken = params.guestToken ? sanitizeId(params.guestToken) : null;
 
-  if (params.guestToken) {
-    const safeToken = sanitizeId(params.guestToken);
-    const orderKey = `${safeOrderId}__${safeToken}`;
-    const path = `guest_orders/${orderKey}`;
-    try {
-      const snap = await getDoc(doc(db, 'guest_orders', orderKey));
-      if (!snap.exists()) return null;
-      const itemsSnap = await getDocs(query(collection(db, 'guest_orders', orderKey, 'items'), limit(50)));
-      const items: OrderItemRecord[] = itemsSnap.docs.map((d) => {
-        const data = d.data();
-        return {
-          id: d.id,
-          productId: String(data.productId ?? d.id),
-          title: String(data.title ?? ''),
-          size: String(data.size ?? ''),
-          color: String(data.color ?? ''),
-          imageUrl: String(data.imageUrl ?? ''),
-          unitPrice: Number(data.unitPrice ?? 0),
-          quantity: Number(data.quantity ?? 1),
-          lineTotal: Number(data.lineTotal ?? 0),
-        };
-      });
-      return {
-        order: mapOrderDoc(safeOrderId, snap.data(), safeToken),
-        items,
-      };
-    } catch (error) {
-      handleFirestoreError(error, OperationType.GET, path);
-    }
-  }
+  const entry = readStoredOrderEntries().find((item) => item.order.orderId === safeOrderId);
+  if (!entry) return null;
 
-  if (!params.uid) {
+  if (safeToken && entry.order.guestToken && entry.order.guestToken !== safeToken) {
     return null;
   }
 
-  const path = `orders/${safeOrderId}`;
-  try {
-    const snap = await getDoc(doc(db, 'orders', safeOrderId));
-    if (!snap.exists()) return null;
-    const itemsSnap = await getDocs(
-      query(
-        collection(db, 'orders', safeOrderId, 'items'),
-        where('customerUid', '==', params.uid),
-        limit(50),
-      ),
-    );
-    const items: OrderItemRecord[] = itemsSnap.docs.map((d) => {
-      const data = d.data();
-      return {
-        id: d.id,
-        productId: String(data.productId ?? d.id),
-        title: String(data.title ?? ''),
-        size: String(data.size ?? ''),
-        color: String(data.color ?? ''),
-        imageUrl: String(data.imageUrl ?? ''),
-        unitPrice: Number(data.unitPrice ?? 0),
-        quantity: Number(data.quantity ?? 1),
-        lineTotal: Number(data.lineTotal ?? 0),
-      };
-    });
-    return {
-      order: mapOrderDoc(safeOrderId, snap.data()),
-      items,
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, path);
-  }
+  return {
+    order: entry.order,
+    items: entry.items,
+  };
 }
 
-export async function cancelCustomerOrder(params: {
+export function cancelCustomerOrder(params: {
   orderId: string;
   guestToken?: string | null;
-}): Promise<void> {
+}): void {
   const safeOrderId = sanitizeId(params.orderId);
-  if (params.guestToken) {
-    const orderKey = `${safeOrderId}__${sanitizeId(params.guestToken)}`;
-    const path = `guest_orders/${orderKey}`;
-    try {
-      await updateDoc(doc(db, 'guest_orders', orderKey), {
-        orderStatus: 'cancelled',
-        updatedAt: serverTimestamp(),
-      });
-      return;
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, path);
-    }
-  }
+  const safeToken = params.guestToken ? sanitizeId(params.guestToken) : null;
+  const entries = readStoredOrderEntries();
 
-  const path = `orders/${safeOrderId}`;
-  try {
-    await updateDoc(doc(db, 'orders', safeOrderId), {
-      orderStatus: 'cancelled',
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+  const updated = entries.map((entry) => {
+    if (entry.order.orderId !== safeOrderId) return entry;
+    if (safeToken && entry.order.guestToken && entry.order.guestToken !== safeToken) {
+      throw new Error('Order access code does not match.');
+    }
+    if (entry.order.orderStatus !== 'pending') {
+      throw new Error('Only pending orders can be cancelled.');
+    }
+    return {
+      ...entry,
+      order: {
+        ...entry.order,
+        orderStatus: 'cancelled' as const,
+      },
+    };
+  });
+
+  writeStoredOrderEntries(updated);
 }
 
-export async function submitOrderPaymentProof(params: {
+export function submitOrderPaymentProof(params: {
   orderId: string;
   guestToken?: string | null;
   proofReference: string;
-}): Promise<void> {
+}): void {
   const cleanRef = clampString(params.proofReference, 500);
   if (cleanRef.length < 3) {
     throw new Error('Please enter a payment reference or transfer note (at least 3 characters).');
   }
 
   const safeOrderId = sanitizeId(params.orderId);
-  if (params.guestToken) {
-    const orderKey = `${safeOrderId}__${sanitizeId(params.guestToken)}`;
-    const path = `guest_orders/${orderKey}`;
-    try {
-      await updateDoc(doc(db, 'guest_orders', orderKey), {
+  const safeToken = params.guestToken ? sanitizeId(params.guestToken) : null;
+  const entries = readStoredOrderEntries();
+
+  let found = false;
+  const updated = entries.map((entry) => {
+    if (entry.order.orderId !== safeOrderId) return entry;
+    if (safeToken && entry.order.guestToken && entry.order.guestToken !== safeToken) {
+      throw new Error('Order access code does not match.');
+    }
+    found = true;
+    return {
+      ...entry,
+      order: {
+        ...entry.order,
         paymentProofRef: cleanRef,
         paymentStatus: 'proof_submitted',
-        updatedAt: serverTimestamp(),
-      });
-      return;
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, path);
-    }
+      },
+    };
+  });
+
+  if (!found) {
+    throw new Error('Order not found in this browser.');
   }
 
-  const path = `orders/${safeOrderId}`;
-  try {
-    await updateDoc(doc(db, 'orders', safeOrderId), {
-      paymentProofRef: cleanRef,
-      paymentStatus: 'proof_submitted',
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+  writeStoredOrderEntries(updated);
 }

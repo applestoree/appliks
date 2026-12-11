@@ -4,7 +4,6 @@ import { usePageShell } from '../../components/layout/AppLayout';
 import { ActionSheet } from '../../components/ui/ActionSheet';
 import { BottomSheet } from '../../components/ui/BottomSheet';
 import { MapPinIcon, MessageIcon } from '../../components/ui/Icons';
-import { useAuth } from '../auth/auth-context';
 import { formatMYR } from '../catalog/catalog.utils';
 import {
   buildWhatsAppOrderUrl,
@@ -25,10 +24,8 @@ export function OrderDetailPage() {
   const guestToken = searchParams.get('token');
   const isNew = searchParams.get('new') === '1';
 
-  const { user, authReady } = useAuth();
   const [order, setOrder] = useState<OrderRecord | null>(null);
   const [items, setItems] = useState<OrderItemRecord[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [proofSheetOpen, setProofSheetOpen] = useState(false);
@@ -37,32 +34,24 @@ export function OrderDetailPage() {
   const [proofFeedback, setProofFeedback] = useState<string | null>(null);
   const [cancelSheetOpen, setCancelSheetOpen] = useState(false);
 
-  const loadOrder = useCallback(async () => {
-    if (!orderId || !authReady) return;
-    setLoading(true);
+  const loadOrder = useCallback(() => {
+    if (!orderId) return;
     setError(null);
-    try {
-      const result = await fetchOrderWithItems({
-        orderId,
-        uid: user?.uid ?? null,
-        guestToken,
-      });
-      if (!result) {
-        setOrder(null);
-        setItems([]);
-      } else {
-        setOrder(result.order);
-        setItems(result.items);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load order.');
-    } finally {
-      setLoading(false);
+    const result = fetchOrderWithItems({
+      orderId,
+      guestToken,
+    });
+    if (!result) {
+      setOrder(null);
+      setItems([]);
+    } else {
+      setOrder(result.order);
+      setItems(result.items);
     }
-  }, [orderId, authReady, user?.uid, guestToken]);
+  }, [orderId, guestToken]);
 
   useEffect(() => {
-    void loadOrder();
+    loadOrder();
   }, [loadOrder]);
 
   usePageShell({
@@ -72,23 +61,23 @@ export function OrderDetailPage() {
     primaryAction: null,
   });
 
-  async function handleSubmitProof(event: FormEvent) {
+  function handleSubmitProof(event: FormEvent) {
     event.preventDefault();
     if (!order) return;
     setSubmittingProof(true);
     setError(null);
     setProofFeedback(null);
     try {
-      await submitOrderPaymentProof({
+      submitOrderPaymentProof({
         orderId: order.orderId,
         guestToken,
         proofReference: proofRef,
       });
       setProofSheetOpen(false);
-      setProofFeedback('Payment reference submitted for manual verification.');
-      await loadOrder();
+      setProofFeedback('Payment reference saved locally.');
+      loadOrder();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to submit payment proof.');
+      setError(err instanceof Error ? err.message : 'Failed to save payment reference.');
     } finally {
       setSubmittingProof(false);
     }
@@ -96,21 +85,11 @@ export function OrderDetailPage() {
 
   async function handleCancelOrder() {
     if (!order) return;
-    await cancelCustomerOrder({
+    cancelCustomerOrder({
       orderId: order.orderId,
       guestToken,
     });
-    await loadOrder();
-  }
-
-  if (!authReady || loading) {
-    return (
-      <div className="padded">
-        <p className="muted" role="status">
-          Loading order details…
-        </p>
-      </div>
-    );
+    loadOrder();
   }
 
   if (error) {
@@ -126,9 +105,9 @@ export function OrderDetailPage() {
   if (!order) {
     return (
       <div className="empty-state">
-        <h2>Order not accessible</h2>
+        <h2>Order not found</h2>
         <p className="muted">
-          Sign in to the account that placed this order, or provide a valid guest access code.
+          This order was not found in this browser&apos;s saved storage or the access code does not match.
         </p>
         <Link to="/orders" className="btn btn-primary">
           Back to Orders
@@ -181,7 +160,7 @@ export function OrderDetailPage() {
             <strong>Guest Access Code:</strong>{' '}
             <span style={{ wordBreak: 'break-all' }}>{order.guestToken}</span>
             <p className="meta-line" style={{ marginTop: 4 }}>
-              Save your Order ID and Guest Access Code to return to this order later.
+              Saved in this browser&apos;s storage so you can revisit this order anytime.
             </p>
           </div>
         )}
@@ -204,7 +183,7 @@ export function OrderDetailPage() {
         <div className="surface-block">
           <h3>Manual Payment Reference</h3>
           <p className="meta-line">
-            For {formatLabel(order.paymentMethod)}, submit your transfer reference ID for store verification. Submitting a reference does not mark payment as verified automatically.
+            For {formatLabel(order.paymentMethod)}, save your transfer reference ID for store verification. Submitting a reference does not mark payment as verified automatically.
           </p>
           <button
             type="button"
@@ -269,7 +248,7 @@ export function OrderDetailPage() {
         title="Submit Payment Reference"
         onClose={() => setProofSheetOpen(false)}
       >
-        <form className="section-stack" onSubmit={(e) => void handleSubmitProof(e)}>
+        <form className="section-stack" onSubmit={handleSubmitProof}>
           <div className="field">
             <label htmlFor="proof-ref">Transaction Reference / Note</label>
             <textarea
@@ -284,7 +263,7 @@ export function OrderDetailPage() {
             />
           </div>
           <button type="submit" className="btn btn-primary btn-full" disabled={submittingProof}>
-            {submittingProof ? 'Submitting…' : 'Submit for Verification'}
+            {submittingProof ? 'Saving…' : 'Save Payment Reference'}
           </button>
         </form>
       </BottomSheet>

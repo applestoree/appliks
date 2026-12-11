@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { usePageShell } from '../../components/layout/AppLayout';
 import { BottomSheet } from '../../components/ui/BottomSheet';
 import { MapPinIcon } from '../../components/ui/Icons';
-import { useAuth } from '../auth/auth-context';
+import { readGuestProfile, saveGuestProfile } from '../../lib/guest-profile';
 import { formatMYR } from '../catalog/catalog.utils';
 import { useCart } from '../cart/use-cart';
 import {
@@ -27,12 +27,12 @@ const PAYMENT_OPTIONS: Array<{ value: PaymentMethod; label: string; hint: string
 
 export function CheckoutPage() {
   const navigate = useNavigate();
-  const { user, profile, updateProfileDetails } = useAuth();
   const { items, subtotal, clearLocalGuestCart } = useCart();
 
-  const [customerName, setCustomerName] = useState('');
-  const [customerEmail, setCustomerEmail] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
+  const savedProfile = readGuestProfile();
+  const [customerName, setCustomerName] = useState(savedProfile.displayName);
+  const [customerEmail, setCustomerEmail] = useState(savedProfile.email);
+  const [customerPhone, setCustomerPhone] = useState(savedProfile.phone);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [paymentSheetOpen, setPaymentSheetOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -44,24 +44,12 @@ export function CheckoutPage() {
       : `idem_${Date.now()}`,
   );
 
-  useEffect(() => {
-    if (profile) {
-      setCustomerName((prev) => prev || profile.displayName);
-      setCustomerEmail((prev) => prev || profile.email);
-      setCustomerPhone((prev) => prev || profile.phone);
-    } else if (user) {
-      setCustomerName((prev) => prev || user.displayName || '');
-      setCustomerEmail((prev) => prev || user.email || '');
-    }
-  }, [profile, user]);
-
   const submitCheckout = useCallback(async () => {
     if (submitting || items.length === 0) return;
     setError(null);
     setSubmitting(true);
     try {
       const result = await placeValidatedOrder({
-        uid: user?.uid ?? null,
         idempotencyKey: idempotencyKeyRef.current,
         customerName,
         customerEmail,
@@ -70,12 +58,17 @@ export function CheckoutPage() {
         cartItems: items,
       });
 
-      if (user && profile && customerPhone && customerPhone !== profile.phone) {
-        await updateProfileDetails(customerName, customerPhone).catch(() => {});
+      try {
+        saveGuestProfile({
+          displayName: customerName,
+          email: customerEmail,
+          phone: customerPhone,
+        });
+      } catch {
+        // Non-fatal if browser storage fails.
       }
-      if (!user) {
-        clearLocalGuestCart();
-      }
+
+      clearLocalGuestCart();
 
       const tokenQuery = result.guestToken
         ? `?token=${encodeURIComponent(result.guestToken)}&new=1`
@@ -89,19 +82,16 @@ export function CheckoutPage() {
   }, [
     submitting,
     items,
-    user,
     customerName,
     customerEmail,
     customerPhone,
     paymentMethod,
-    profile,
-    updateProfileDetails,
     clearLocalGuestCart,
     navigate,
   ]);
 
   usePageShell({
-    title: 'Checkout',
+    title: 'Guest Checkout',
     showBack: true,
     backTo: '/cart',
     primaryAction:
@@ -141,15 +131,9 @@ export function CheckoutPage() {
 
   return (
     <div className="padded section-stack">
-      {!user && (
-        <div className="notice">
-          Checking out as a guest.{' '}
-          <Link to="/account/login" style={{ fontWeight: 600 }}>
-            Sign in
-          </Link>{' '}
-          if you prefer to save orders to your account.
-        </div>
-      )}
+      <div className="notice">
+        Simple guest checkout — your contact info and order summary are saved locally in this browser.
+      </div>
 
       {error && (
         <p className="notice notice-error" role="alert">

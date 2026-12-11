@@ -16,16 +16,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   };
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    let message = error.message || 'An unexpected error occurred.';
-    try {
-      const parsed = JSON.parse(message) as { error?: string; operationType?: string; path?: string };
-      if (parsed && parsed.error && parsed.operationType) {
-        message = `Firestore ${parsed.operationType} failed on ${parsed.path ?? 'resource'}: ${parsed.error}`;
-      }
-    } catch {
-      // Keep plain error message.
-    }
-    return { hasError: true, message };
+    return {
+      hasError: true,
+      message: error.message || 'An unexpected error occurred.',
+    };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {

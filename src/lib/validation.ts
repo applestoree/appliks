@@ -1,5 +1,5 @@
 /**
- * Validation constants synchronized with firebase-blueprint.json and firestore.rules.
+ * Validation constants synchronized with Supabase PostgreSQL schema and RLS policies.
  */
 export const BLUEPRINT_LIMITS = {
   ID_PATTERN: /^[a-zA-Z0-9_-]+$/,

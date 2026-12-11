@@ -1,73 +1,41 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useAuth } from '../auth/auth-context';
 import {
   cancelCustomerOrder,
-  fetchAuthorizedGuestOrders,
-  subscribeToOrders,
+  fetchLocalGuestOrders,
+  GUEST_ORDERS_EVENT,
   type OrderRecord,
 } from './orders.service';
 
 export function useOrders() {
-  const { user, authReady } = useAuth();
-  const [orders, setOrders] = useState<OrderRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const uid = user?.uid ?? null;
+  const [orders, setOrders] = useState<OrderRecord[]>(() => fetchLocalGuestOrders());
 
-  const refreshGuestOrders = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const guestList = await fetchAuthorizedGuestOrders();
-      setOrders(guestList);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load guest orders.');
-    } finally {
-      setLoading(false);
-    }
+  const refreshOrders = useCallback(() => {
+    setOrders(fetchLocalGuestOrders());
   }, []);
 
   useEffect(() => {
-    if (!authReady) return;
-
-    if (!uid) {
-      void refreshGuestOrders();
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    const unsubscribe = subscribeToOrders(
-      uid,
-      (nextOrders) => {
-        setOrders(nextOrders);
-        setLoading(false);
-      },
-      (err) => {
-        setError(err.message);
-        setLoading(false);
-      },
-    );
-
-    return unsubscribe;
-  }, [authReady, uid, refreshGuestOrders]);
+    const handleSync = () => setOrders(fetchLocalGuestOrders());
+    window.addEventListener(GUEST_ORDERS_EVENT, handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener(GUEST_ORDERS_EVENT, handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
+  }, []);
 
   const cancelOrder = useCallback(
     async (orderId: string, guestToken?: string | null) => {
-      setError(null);
-      await cancelCustomerOrder({ orderId, guestToken });
-      if (!uid) {
-        await refreshGuestOrders();
-      }
+      cancelCustomerOrder({ orderId, guestToken });
+      refreshOrders();
     },
-    [uid, refreshGuestOrders],
+    [refreshOrders],
   );
 
   return {
     orders,
-    loading,
-    error,
+    loading: false,
+    error: null as string | null,
     cancelOrder,
-    refreshGuestOrders,
+    refreshOrders,
   };
 }
