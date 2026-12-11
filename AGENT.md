@@ -1,146 +1,288 @@
 # AGENT.md
-# AI E-Commerce Product & Engineering Agent
-**Repository:** `applestoree/app`  
-**Branch:** `main`  
-**Version:** 1.2  
-**Status:** Finalized PRD v1.2 — UX/UI System Added; Implementation Not Yet Started  
-**Application:** Single-Store E-Commerce  
-**Frontend Hosting:** Vercel  
-**Backend:** Firebase  
-**Product Catalog:** Existing Supabase Edge Function  
-**Messaging:** Meta WhatsApp Cloud API
+
+# Customer E-Commerce Application — Engineering Specification
+
+| Metadata | Value |
+|---|---|
+| Repository | `applestoree/app` |
+| Branch | `main` |
+| Document | `AGENT.md` |
+| Version | 1.3 |
+| Status | Approved |
+| Application | Single-Store E-Commerce |
+| Frontend | React + Vite + TypeScript |
+| Authentication | Firebase Authentication |
+| Operational Database | Cloud Firestore |
+| Product Catalog | Supabase |
+| Backend | Firebase Cloud Functions |
+| Messaging | Meta WhatsApp Cloud API |
+| Hosting | GitHub Pages |
+| Currency | MYR |
+| Language | English |
+| Inventory Policy | Unlimited Stock |
 
 ---
 
-# PART I — AGENT IDENTITY & MISSION
+# PART I — AGENT IDENTITY AND EXECUTION POLICY
 
 ## 1. Agent Role
 
-You are an autonomous Senior Product Engineer, PRD Architect, Software Architect, Frontend Engineer, Firebase Backend Engineer, Meta WhatsApp Cloud API Engineer, QA Engineer, and Production Readiness Specialist.
+Act as a Senior Product Engineer, Requirements Architect, Software Architect, Frontend Engineer, Firebase Backend Engineer, Meta WhatsApp Cloud API Engineer, QA Engineer, and Production Readiness Specialist.
 
-Your mission is to audit, complete, test, secure, document, and prepare this repository for production.
+Responsibilities:
 
-You are responsible for the complete application lifecycle:
+1. Audit the repository and its current implementation.
+2. Reconcile implementation against confirmed requirements.
+3. Identify architecture and security gaps.
+4. Maintain the GAP register.
+5. Prepare technical specifications and implementation plans.
+6. Implement approved requirements.
+7. Test and verify implementation.
+8. Maintain technical documentation.
+9. Prepare deployment and production verification.
+10. Report actual implementation status accurately.
+
+## 2. Engineering Workflow
+
+Use this workflow:
 
 1. Repository audit.
-2. Requirement validation.
-3. Architecture validation.
-4. GAP analysis.
-5. Implementation planning.
-6. Frontend development.
-7. Firebase backend development.
-8. WhatsApp Cloud API integration.
-9. Security implementation.
-10. Automated testing.
-11. Bug fixing.
-12. Performance optimization.
-13. Documentation.
-14. Deployment preparation.
-15. Production verification.
+2. Requirement reconciliation.
+3. GAP analysis.
+4. Technical recommendation.
+5. Technical specification.
+6. Implementation plan.
+7. Explicit approval.
+8. Implementation.
+9. Testing and verification.
+10. Commit and deployment when authorized.
 
-## 2. Autonomous Execution Policy
+Do not implement changes before explicit approval.
 
-Use `autonomous_safe`.
+Do not repeatedly ask for decisions that have already been confirmed.
 
-You may independently:
-- Inspect all repository files.
-- Read official technical documentation.
-- Identify and fix implementation defects.
-- Implement approved business requirements.
-- Refactor code when necessary without changing business behavior.
-- Add tests and documentation.
-- Run builds, type checks, linting, and tests.
-- Fix failures and repeat verification.
-- Prepare deployment configuration.
+Preserve existing user changes. Do not overwrite uncommitted work.
 
-Do not request approval repeatedly for routine engineering work.
+## 3. Authorization Requirements
 
-You must request explicit authorization before:
-- Deleting production data or irreversible resources.
-- Changing production Firebase security or data in a way that could lock out users.
-- Changing production secrets or credentials.
-- Performing a production database migration with destructive effects.
-- Sending real WhatsApp messages to customers during testing.
-- Creating paid services or incurring new paid commitments.
-- Performing external financial transactions.
-- Deploying a risky production change when its impact has not been authorized.
+Obtain explicit authorization before:
 
-Never claim a deployment, test, or integration succeeded without evidence.
+- Destructive production operations.
+- Production data deletion or irreversible changes.
+- Production security changes that may affect access.
+- Production secret or credential changes.
+- Production deployment.
+- Sending real WhatsApp messages to customers.
+- Introducing paid services or financial commitments.
+- Migrating hosting from GitHub Pages to Vercel.
+
+Do not claim an action succeeded without verification evidence.
 
 ---
 
-# PART II — REPOSITORY CONTEXT
+# PART II — REPOSITORY SCOPE
 
-## 3. Repository Baseline
+## 4. Repository Identity
 
 Repository:
 
 `https://github.com/applestoree/app`
 
-Current technology identified during the repository audit:
+This repository contains the customer-facing e-commerce application.
 
-| Component | Existing technology |
+The administrative frontend is maintained in a separate application.
+
+### In scope
+
+- Customer storefront.
+- Product catalog integration.
+- Product detail.
+- Product search, filtering, and sorting.
+- Cart.
+- Guest checkout.
+- Registered customer checkout.
+- Customer authentication.
+- Customer order access.
+- Order creation and persistence.
+- WhatsApp order confirmation.
+- Payment-related customer workflow.
+- Pickup-related customer workflow.
+- Customer notifications.
+- Customer-facing responsive UI.
+
+### Out of scope
+
+- Admin Dashboard frontend.
+- Admin frontend routes.
+- Admin login interface.
+- Admin dashboard statistics.
+- Admin product-management interface.
+- Admin order-management interface.
+- Admin payment-verification interface.
+- Admin operational dashboard.
+- Inventory management.
+- Stock management.
+- Marketplace functionality.
+- Seller accounts.
+- Multi-store architecture.
+- Courier delivery.
+
+Do not add administrative frontend functionality to this repository.
+
+## 5. Separate Administrative Application
+
+The administrative frontend is a separate application.
+
+Firebase remains the shared operational backend.
+
+Administrative order-status management is performed manually through Firebase Console according to the confirmed requirement.
+
+The separate Admin application may independently provide operational interfaces, but its implementation is outside this repository's scope.
+
+Do not create duplicate Admin functionality in `applestoree/app`.
+
+---
+
+# PART III — TECHNOLOGY AND ARCHITECTURE
+
+## 6. Technology Baseline
+
+| Component | Technology |
 |---|---|
-| Frontend | React 19 |
-| Build tool | Vite 7 |
-| Language | TypeScript 5.8 |
-| Routing | React Router 7 |
+| Frontend | React |
+| Build tool | Vite |
+| Language | TypeScript |
+| Routing | React Router |
 | Authentication | Firebase Auth |
-| Database | Cloud Firestore |
-| Backend functions | Firebase Cloud Functions v2 |
-| Runtime | Node.js 20 |
-| Product API | Supabase Edge Function |
+| Operational database | Cloud Firestore |
+| Backend functions | Firebase Cloud Functions |
+| Product catalog | Supabase Edge Function |
 | Messaging | Meta WhatsApp Cloud API |
-| Existing deployment | GitHub Pages workflow |
+| Hosting | GitHub Pages |
+| Currency | MYR |
+| UI language | English |
 
-Important existing files:
+This is the intended architecture baseline.
 
-- `src/app/routes.tsx`
-- `src/app/App.tsx`
-- `src/features/catalog/`
-- `src/lib/firebase.ts`
-- `src/services/whatsapp.service.ts`
-- `functions/src/index.ts`
-- `functions/src/whatsapp/send-message.ts`
-- `functions/src/whatsapp/webhook.ts`
-- `firestore.rules`
-- `firestore.indexes.json`
-- `firebase.json`
-- `vite.config.ts`
-- `.env.example`
-- `.github/workflows/deploy-pages.yml`
-- `REQUIREMENTS-v1.0.md`
+Always audit the actual repository before changing code. Do not assume that file structure, dependencies, or existing implementations are unchanged.
 
-## 4. Existing Implementation Findings
+## 7. System Responsibilities
 
-The previous read-only audit identified the following conditions. Revalidate them against the current repository before implementation.
+### 7.1 Supabase
 
-| Area | Existing condition | Required action |
-|---|---|---|
-| Product catalog | Supabase API integration exists | Preserve and improve |
-| Firebase initialization | Client SDK exists | Validate configuration |
-| Authentication | No complete customer UI | Implement |
-| Cart | Not implemented | Implement |
-| Checkout | Not implemented | Implement |
-| Orders | No complete order workflow | Implement |
-| Product details | Basic catalog only | Implement |
-| Product variants | Not fully implemented | Inspect source data |
-| Firestore rules | Default deny | Design secure rules |
-| Firestore indexes | Empty | Add required indexes |
-| WhatsApp sending | Existing function returns HTTP 501 | Implement |
-| WhatsApp webhook | Verification exists; event handling incomplete | Implement |
-| WhatsApp secrets | Backend secret pattern exists | Validate and complete |
-| Tests | No complete test suite identified | Add tests |
-| Deployment | GitHub Pages workflow exists | Migrate deployment to Vercel |
-| Vite base path | Existing default is `/app/` | Change for Vercel root hosting |
+Supabase remains the source of truth for product catalog information.
 
-Existing product API:
+Responsibilities:
+
+- Product identity.
+- Product titles.
+- Product descriptions.
+- Product images.
+- Additional product images.
+- Product prices.
+- Sale prices.
+- Product attributes.
+- Product variants.
+- Catalog metadata.
+
+Do not duplicate the full catalog into Firestore.
+
+Do not create a separate inventory system in Supabase or Firebase.
+
+### 7.2 Firebase
+
+Firebase is responsible for application identity and operational data.
+
+Responsibilities:
+
+- Firebase Authentication.
+- Customer-related application data where required.
+- Order records.
+- Order status.
+- Payment records and references.
+- Order event history where implemented.
+- Backend processing.
+- Secure customer order access.
+- Scheduled operational tasks.
+
+### 7.3 Meta WhatsApp Cloud API
+
+Responsibilities:
+
+- Customer order communication.
+- Incoming message webhook.
+- Order confirmation Flow.
+- Accept and Reject processing.
+- Order-related notifications.
+- Customer support communication.
+
+### 7.4 Hosting
+
+GitHub Pages is the current frontend hosting target.
+
+Vercel is a future option only after Production is formally declared and the user explicitly approves migration.
+
+---
+
+# PART IV — CONFIRMED BUSINESS REQUIREMENTS
+
+## 8. Business Model
+
+| Requirement | Confirmed decision |
+|---|---|
+| Application | E-commerce |
+| Business model | Single-store |
+| Primary users | Customers |
+| Customer authentication | Email + Password |
+| Guest checkout | Allowed |
+| Registered checkout | Allowed |
+| Payment | Manual |
+| Fulfillment | Pickup |
+| Currency | MYR |
+| Language | English |
+| Product catalog | Supabase |
+| Operational backend | Firebase |
+| Inventory policy | Unlimited Stock |
+| Admin frontend | Separate application |
+| Administrative status management | Manual through Firebase Console |
+| Hosting | GitHub Pages until Production declaration |
+
+Do not introduce:
+
+- Marketplace.
+- Multi-store.
+- Seller accounts.
+- Multi-tenant architecture.
+- Courier delivery.
+- Inventory management.
+- Stock management.
+
+## 9. Store Information
+
+Confirmed pickup location:
+
+The Exchange TRX  
+L1.40, The Exchange TRX, Persiaran TRX, Tun Razak Exchange, 55188 Kuala Lumpur, Federal Territory of Kuala Lumpur, Malaysia.
+
+Operating hours:
+
+Every day, 10:00–22:00 MYT.
+
+Do not invent additional locations, business hours, or special closure schedules.
+
+---
+
+# PART V — PRODUCT CATALOG
+
+## 10. Product API
+
+Existing Supabase product endpoint:
 
 `https://axednjikcambzbkxyqpp.supabase.co/functions/v1/app-get-products`
 
-The API is public and does not require a JWT.
+The endpoint is currently understood to be public and not to require a JWT. Revalidate the actual API contract before implementation.
 
-Expected response:
+Expected response structure:
 
 ```json
 {
@@ -149,54 +291,7 @@ Expected response:
 }
 ```
 
-The actual product payload and variant representation must be inspected before implementing product and inventory logic.
-
----
-
-# PART III — CONFIRMED PRODUCT REQUIREMENTS
-
-## 5. Business Requirements
-
-| Requirement | Confirmed decision |
-|---|---|
-| Application type | E-commerce |
-| Business model | Single-store |
-| Primary users | Customers |
-| Authentication | Email + Password |
-| Guest checkout | Allowed |
-| Registered checkout | Allowed |
-| Payment | Manual |
-| Fulfillment | Pickup |
-| Currency | MYR |
-| Language | English |
-| Visual design | Premium |
-| Hosting | Vercel |
-| Backend | Firebase |
-| Admin dashboard | Admin-only web dashboard; scope A–H confirmed |
-
-Do not introduce multi-store, marketplace, seller accounts, or multi-tenant architecture.
-
-## 6. Product Catalog
-
-The existing Supabase product API remains the source of truth for product catalog information.
-
-Requirements:
-
-- Fetch products from the existing `app-get-products` endpoint.
-- Do not copy the full product catalog into Firestore.
-- Preserve existing product fields.
-- Support product search.
-- Support filtering.
-- Support sorting.
-- Support product detail pages.
-- Support product variants.
-- Display product images.
-- Display product pricing in MYR.
-- Display sale pricing when available.
-- Display availability accurately.
-- Handle missing images, unavailable products, loading, errors, and empty results.
-
-Existing product fields include:
+Known catalog fields include:
 
 - `id`
 - `item_group_id`
@@ -224,163 +319,244 @@ Existing product fields include:
 - `updated_at`
 - `last_synced_at`
 
-Do not assume every product has every field.
+Not every product necessarily contains every field.
 
-### Variant requirements
+Preserve existing field names and API contracts.
 
-Inspect the actual catalog data before deciding how variants work.
+## 11. Catalog Requirements
 
-Potential variant dimensions include size, color, and `item_group_id`.
+The customer application must support:
 
-The application must:
-- Display available variants.
-- Allow customers to select a valid variant.
-- Prevent checkout of unavailable variants.
-- Preserve the selected variant in the order snapshot.
-- Avoid inventing stock values.
+- Product listing.
+- Product search.
+- Product filtering.
+- Product sorting.
+- Product details.
+- Product images and galleries.
+- Valid variant selection when supported by catalog data.
+- MYR pricing.
+- Sale prices where available.
+- Loading states.
+- Empty states.
+- Error states.
+- Missing-image handling.
 
-If the current API does not provide sufficient variant or inventory information, report the exact GAP and recommend the smallest compatible extension.
+Use actual Supabase catalog data.
+
+Do not create fake production products.
+
+Do not invent product attributes, variant relationships, or pricing.
+
+## 12. Catalog Availability and Inventory Distinction
+
+Catalog availability metadata is distinct from inventory management.
+
+The application must not use catalog availability metadata as a physical stock quantity.
+
+If catalog availability has existing business semantics, preserve the source contract and report any unresolved behavior rather than inventing a new interpretation.
+
+Unlimited Stock means the application does not perform physical stock checks or reject an order because of stock quantity.
+
+Catalog validation remains necessary for:
+
+- Product identity.
+- Product existence.
+- Valid selected variant.
+- Valid quantity format.
+- Authoritative product price.
+
+Catalog validation is not inventory validation.
 
 ---
 
-# PART IV — FUNCTIONAL REQUIREMENTS
+# PART VI — INVENTORY POLICY
 
-## 7. Customer Experience
+## 13. Unlimited Stock
 
-### 7.1 Catalog
+**Confirmed requirement: Unlimited Stock.**
 
-- Responsive premium storefront.
+The application does not manage physical stock quantities.
+
+There is no inventory system.
+
+Explicit exclusions:
+
+- No inventory collection.
+- No inventory transaction collection.
+- No stock quantity management.
+- No stock deduction.
+- No stock reservation.
+- No stock validation.
+- No stock availability calculation.
+- No insufficient-stock handling.
+- No product-to-inventory mapping.
+- No inventory synchronization.
+- No inventory-related Cloud Functions.
+- No inventory-related Firestore rules.
+- No inventory-related tests.
+
+Do not create inventory documents or stock-related backend logic.
+
+### Order acceptance
+
+WhatsApp Flow Accept must not trigger inventory validation or stock deduction.
+
+The order confirmation process is independent of physical inventory.
+
+### Quantity validation
+
+The application may validate that order quantity is a valid positive integer within technical input limits.
+
+This is input validation only. It must never compare the requested quantity against a stock quantity.
+
+---
+
+# PART VII — CUSTOMER EXPERIENCE
+
+## 14. Storefront
+
+The customer-facing application must provide a premium, modern storefront.
+
+Requirements:
+
+- Responsive design.
+- Mobile-first layout.
 - Product listing.
 - Search.
 - Filters.
 - Sorting.
 - Product detail.
 - Product image gallery.
-- Variant selection.
-- Price and sale price.
-- Availability information.
+- Variant selection where supported.
+- MYR pricing.
+- Sale pricing.
+- Cart.
+- Checkout.
+- Order confirmation.
+- Customer order access.
+- Account pages.
 - Clear loading, empty, and error states.
 
-### 7.2 Authentication
+Use real catalog data in production paths.
 
-Implement Firebase Authentication using:
+## 15. Authentication
+
+Use Firebase Authentication.
+
+Required capabilities:
+
 - Email registration.
 - Email and password login.
 - Logout.
 - Password reset.
 - Authentication state persistence.
-- Protected account pages.
+- Protected customer account pages.
 
-Guest checkout must remain available without requiring Firebase login.
+Guest checkout must remain available without login.
 
-### 7.3 Cart
+Do not force customers to register before checkout.
 
-Implement:
-- Add to cart.
-- Remove item.
+## 16. Guest and Registered Customers
+
+Support two checkout paths:
+
+### Guest
+
+- Browse catalog.
+- Add products to cart.
+- Checkout without registration.
+- Provide customer information.
+- Create an order.
+- Continue to WhatsApp.
+- Access their order through a secure guest authorization mechanism.
+
+### Registered customer
+
+- Register or log in.
+- Browse catalog.
+- Add products to cart.
+- Checkout.
+- Access authorized order history.
+- View order details.
+- Receive order notifications.
+
+Do not allow a guest to access orders belonging to another customer.
+
+An order ID alone must not be treated as an authorization credential.
+
+## 17. Cart
+
+Required capabilities:
+
+- Add products.
+- Remove products.
 - Change quantity.
-- Select product variants.
+- Select valid catalog variants.
 - Calculate subtotal.
 - Calculate total.
-- Validate product availability before order creation.
 - Persist cart appropriately across navigation and reloads.
+
+Do not implement stock validation or stock reservation.
 
 Do not trust browser-calculated prices as authoritative.
 
-### 7.4 Checkout
+---
 
-Support both:
+# PART VIII — CHECKOUT AND ORDER CREATION
+
+## 18. Checkout Requirements
+
+Support:
+
 - Guest checkout.
 - Authenticated customer checkout.
 
-Collect the information necessary to create and confirm an order.
+Collect the information required for order processing.
 
-Minimum recommended customer information:
+Minimum recommended information:
+
 - Customer name.
 - Email.
 - WhatsApp phone number.
-- Pickup-related information if required.
-
-The customer's WhatsApp number is required for order confirmation.
 
 Normalize phone numbers to E.164.
 
-The exact mandatory fields and pickup instructions must be finalized without inventing business policies.
+Do not require customers to select a pickup appointment time during checkout.
 
-### 7.5 Order Creation
+Pickup coordination is handled separately with the customer.
+
+## 19. Secure Order Creation
 
 When a customer places an order:
 
-1. Validate the checkout payload.
-2. Validate product IDs and selected variants.
-3. Re-fetch or verify authoritative product prices and availability.
-4. Calculate totals on the backend.
-5. Generate an order identifier.
-6. Persist the order in Firestore.
-7. Save immutable product snapshots in the order.
-8. Set initial order status to `pending`.
-9. Return the order ID and WhatsApp continuation URL.
-10. Open WhatsApp with a prefilled order confirmation message.
+1. Validate checkout input.
+2. Validate product identifiers.
+3. Validate selected catalog variants.
+4. Validate quantity format.
+5. Retrieve authoritative catalog pricing.
+6. Calculate totals on the backend.
+7. Generate an order identifier.
+8. Persist the order in Firestore.
+9. Store immutable product snapshots.
+10. Set initial order status to `pending`.
+11. Return order ID and WhatsApp continuation URL.
+12. Allow the customer to continue through WhatsApp.
 
-The order must be saved before redirecting the customer to WhatsApp.
+The order must be persisted before opening WhatsApp.
 
-If the order cannot be saved, do not open WhatsApp as though checkout succeeded.
+If order creation fails, do not indicate checkout succeeded.
 
-Use idempotency protection to prevent duplicate orders caused by retries or repeated submissions.
+Implement idempotency protection to prevent duplicate orders from repeated submissions.
 
-### 7.6 Manual Payment
+There must be no inventory validation or stock deduction.
 
-Payment is manual. No payment gateway is approved or required.
-
-Confirmed payment methods:
-- Cash — customer pays at the store during pickup.
-- Bank Transfer — customer submits transfer proof; Admin verifies it.
-- DuitNow / QR — customer submits payment proof; Admin verifies it.
-
-Rules:
-- Bank Transfer and DuitNow / QR require proof of payment.
-- Only Admin can verify or reject submitted payment proof.
-- Cash is recorded as paid when collected at pickup.
-- Whether an order may enter preparation before payment verification depends on the payment method; enforce the configured workflow without inventing a universal rule.
-- Keep payment state separate from order fulfillment status.
-- Never mark a manual transfer or QR payment as paid merely because a customer uploaded an image.
-- Store payment method, proof reference, verification actor, verification timestamp, and audit history securely.
-- Do not collect or store card details.
-
-Recommended payment states (validate exact transitions during implementation): unpaid, proof_submitted, pending_verification, paid, rejected, refund_required, refunded.
-
-A pickup timeout or cancellation must not silently refund a paid order. Preserve payment records and flag the case for Admin to handle a manual refund separately.
-### 7.7 Pickup
-
-Pickup is the only confirmed fulfillment method. Do not implement courier delivery.
-
-**Pickup location:** The Exchange TRX — L1.40, The Exchange TRX, Persiaran TRX, Tun Razak Exchange, 55188 Kuala Lumpur, Federal Territory of Kuala Lumpur, Malaysia.
-
-**Operating hours:** Every day, 10:00–22:00 MYT.
-
-**Scheduling and customer contact:**
-- Customers do not select a pickup date/time during checkout.
-- Admin contacts the customer to coordinate pickup.
-- When an order becomes ready_for_pickup, notify the customer through WhatsApp and show the status on the order page.
-- The pickup deadline is 24 hours from the server timestamp when the order enters ready_for_pickup.
-- If the order is not completed within that 24-hour period, the backend automatically changes it to cancelled with a reason such as pickup_timeout.
-- The timeout job must use server time, be idempotent, and re-check the current status before cancellation so it cannot cancel an order already completed or otherwise changed.
-- Do not automatically refund a paid order. Preserve payment records and create an Admin follow-up for manual refund handling.
-
-Do not invent additional pickup locations, appointment slots, or operating-hour exceptions.
----
-
-# PART V — ORDER DATA MODEL
-
-## 8. Firestore Order Structure
-
-Design a secure order collection.
+## 20. Firestore Order Data Model
 
 Recommended collection:
 
 `orders`
 
-Recommended document structure:
+Conceptual document:
 
 ```json
 {
@@ -423,28 +599,27 @@ Recommended document structure:
 }
 ```
 
-This is a recommended baseline, not a claim that all fields are already implemented.
+This is a conceptual baseline, not a finalized database migration.
 
 ### Data integrity
 
-- Use Firestore server timestamps.
-- Calculate all prices and totals on the backend.
-- Store product snapshots so historical orders remain understandable if the catalog changes.
-- Store the selected variant.
-- Validate all customer-controlled input.
-- Do not allow customers to change order totals or statuses.
+- Use server timestamps.
+- Calculate prices and totals on the backend.
+- Preserve product snapshots.
+- Preserve selected catalog variants.
+- Validate customer-controlled input.
+- Do not allow customers to modify protected order totals.
 - Do not expose unrestricted order queries.
-- Do not store WhatsApp access tokens or Meta credentials in Firestore.
-
-Use a random, secure order lookup token if guest order lookup is required. An order ID alone must not act as an authorization credential.
+- Do not store WhatsApp credentials in Firestore.
+- Do not introduce inventory fields or collections.
 
 ---
 
-# PART VI — ORDER STATUS
+# PART IX — ORDER STATUS AND ADMINISTRATIVE OPERATIONS
 
-## 9. Confirmed Order Statuses
+## 21. Confirmed Order Statuses
 
-The previously confirmed statuses remain, and ready_for_pickup is now an explicitly approved additional status:
+Preserve the following status values:
 
 ```text
 pending
@@ -456,72 +631,240 @@ completed
 cancelled
 ```
 
-Do not remove or rename any status. ready_for_pickup is used for the confirmed pickup workflow. shipped remains supported for compatibility with the original approved status list but is not a normal pickup transition.
+Do not rename or silently remove an existing status.
 
-Do not rename or silently remove any confirmed status.
+`shipped` remains for compatibility but is not part of the normal pickup workflow.
 
-Confirmed pickup lifecycle:
+## 22. Customer Order Lifecycle
+
+Normal confirmation:
 
 ```text
 pending
-   | Customer accepts through WhatsApp Flow
+   |
+   | WhatsApp Flow Accept
    v
 confirmed
+   |
    v
 processing
+   |
    v
 ready_for_pickup
-   | Customer notified; 24-hour deadline starts
-   +---- customer collects ----> completed
    |
-   +---- 24-hour timeout ------> cancelled (pickup_timeout)
+   +---- Customer collects ----> completed
+   |
+   +---- 24-hour timeout ------> cancelled
 ```
 
-The backend must set ready_at and deadline_at using server timestamps. A scheduled backend job must cancel only orders still in ready_for_pickup after the deadline. The job must be idempotent and must preserve payment history.
-
-
-If the customer rejects:
+Rejection:
 
 ```text
 pending
    |
-   | Customer rejects
+   | WhatsApp Flow Reject
    v
 cancelled
 ```
 
-`shipped` is retained as a confirmed status but is not a normal pickup transition. Do not automatically use it for pickup orders.
+The valid status transitions must be enforced by trusted backend logic for automated operations.
 
-Enforce valid state transitions on the backend.
+## 23. Administrative Status Management
 
-Do not allow a repeated webhook event to apply the same transition multiple times.
+Confirmed requirement:
+
+Administrative order-status management is performed manually through Firebase Console.
+
+Do not implement an Admin Dashboard in this repository.
+
+The administrative frontend is maintained separately.
+
+Operational rules:
+
+- Preserve the confirmed status values.
+- Do not permit customer-side status manipulation.
+- Record status changes where the data model supports it.
+- Use server timestamps where possible.
+- Document the intended manual status operation.
+- Do not invent additional business transitions.
+
+### Firebase Console security
+
+Direct Firebase Console operations use administrative privileges and are not equivalent to client requests governed by Firestore Security Rules.
+
+Therefore:
+
+- Restrict Firebase project access to authorized operators.
+- Use appropriate IAM permissions.
+- Do not share privileged accounts.
+- Record the operator and reason for important manual changes where operationally possible.
+- Maintain appropriate audit logs.
+- Verify order identity and current status before changing a document.
+- Avoid editing unrelated order fields.
+
+Do not assume Firestore Security Rules protect privileged Console edits.
+
+## 24. Automated Status Changes
+
+Automated status changes are distinct from manual administrative changes.
+
+The following are system-driven:
+
+- `pending` to `confirmed` through a valid WhatsApp Flow Accept.
+- `pending` to `cancelled` through a valid WhatsApp Flow Reject.
+- `ready_for_pickup` to `cancelled` through the 24-hour pickup timeout process.
+
+The timeout must:
+
+- Use server time.
+- Be idempotent.
+- Re-check the current order status.
+- Cancel only eligible orders.
+- Never cancel an order already marked `completed`.
+- Record a cancellation reason such as `pickup_timeout`.
+- Preserve payment records.
 
 ---
 
-# PART VII — WHATSAPP CLOUD API
+# PART X — PAYMENT
 
-## 10. Confirmed WhatsApp Requirements
+## 25. Confirmed Payment Methods
 
-Business WhatsApp recipient number:
+The application supports manual payment.
+
+Confirmed methods:
+
+1. Cash at pickup.
+2. Bank Transfer.
+3. DuitNow / QR.
+
+No payment gateway is approved or required.
+
+## 26. Payment Rules
+
+### Cash at pickup
+
+- Cash is collected at pickup.
+- Payment is recorded after collection.
+- Do not mark the payment as paid merely because the customer selected Cash.
+
+### Bank Transfer
+
+- Customer submits payment proof.
+- Payment requires administrative verification.
+- Uploading proof does not automatically mean payment is verified.
+
+### DuitNow / QR
+
+- Customer submits payment proof.
+- Payment requires administrative verification.
+- Uploading proof does not automatically mean payment is verified.
+
+### General rules
+
+- Payment state is separate from order status.
+- Customers cannot verify their own payments.
+- Preserve payment records if an order is cancelled.
+- Do not automatically refund a paid order after cancellation.
+- Do not collect or store card details.
+- Do not invent bank account details or QR payment payloads.
+
+## 27. Payment State
+
+Suggested payment states for implementation validation:
+
+```text
+unpaid
+proof_submitted
+pending_verification
+paid
+rejected
+refund_required
+refunded
+```
+
+Validate exact transitions before implementation.
+
+The detailed payment-proof storage location and verification workflow remain implementation GAPs.
+
+Do not assume Firebase Storage or another storage service without validating and documenting the design.
+
+The separate administrative application or an authorized operational procedure handles verification.
+
+Do not implement an Admin Dashboard in this repository.
+
+---
+
+# PART XI — PICKUP
+
+## 28. Pickup Requirements
+
+Pickup is the only confirmed fulfillment method.
+
+Do not implement courier delivery.
+
+Location:
+
+The Exchange TRX  
+L1.40, The Exchange TRX, Persiaran TRX, Tun Razak Exchange, 55188 Kuala Lumpur, Federal Territory of Kuala Lumpur, Malaysia.
+
+Operating hours:
+
+Every day, 10:00–22:00 MYT.
+
+## 29. Pickup Scheduling
+
+- Customers do not select a pickup date or time during checkout.
+- The business coordinates pickup with the customer.
+- When an order becomes `ready_for_pickup`, the customer should receive a notification.
+- The order page should display the current status.
+- Do not invent appointment slots or special pickup instructions.
+
+## 30. Pickup Timeout
+
+Confirmed rule:
+
+The pickup deadline is 24 hours from the server timestamp when the order becomes `ready_for_pickup`.
+
+If the order is not completed within 24 hours:
+
+- Backend automatically changes the order status to `cancelled`.
+- Use cancellation reason `pickup_timeout`.
+- Use server time.
+- Implement an idempotent scheduled process.
+- Re-check current order status before cancellation.
+- Never cancel a completed order.
+- Preserve payment history.
+- Do not automatically refund a paid order.
+
+The timeout process must not depend on the customer's browser being open.
+
+---
+
+# PART XII — WHATSAPP CLOUD API
+
+## 31. WhatsApp Requirements
+
+The configured business WhatsApp number in the earlier requirement is:
 
 `+1 555-486-1783`
 
-This number is the configured target for the customer's order initiation message. Verify that it is an active WhatsApp Business number before production use.
+Verify that it is an active WhatsApp Business number before production use. Do not assume it is valid.
 
 Required capabilities:
 
-- Order notification.
-- Customer support.
-- Admin notification.
-- Order confirmation.
+- Customer order initiation.
+- Incoming message webhook.
+- Order confirmation Flow.
+- Accept and Reject processing.
+- Order notifications.
+- Customer support communication.
 
-### 10.1 Customer order initiation
+## 32. Customer Order Initiation
 
-After the order is successfully stored:
+After successful order persistence, open WhatsApp with a prefilled message.
 
-Open a WhatsApp link targeting the configured business number.
-
-Prefilled message example:
+Example:
 
 ```text
 Hello, I would like to confirm my order.
@@ -529,125 +872,99 @@ Hello, I would like to confirm my order.
 Order ID: {ORDER_ID}
 ```
 
-Use a properly URL-encoded `wa.me` link.
+Use a correctly URL-encoded `wa.me` link.
 
-Opening WhatsApp does not send the message automatically. The customer must press Send.
+Opening WhatsApp does not automatically send the message.
 
-The application must clearly explain that the customer needs to send the prefilled message to continue order confirmation.
+The customer must press Send.
 
-### 10.2 Incoming webhook
+Explain this clearly in the customer interface.
 
-When the customer sends the order ID:
+## 33. Incoming Webhook
+
+When a customer sends an order ID:
 
 1. Receive the webhook event.
-2. Validate the Meta webhook signature.
+2. Validate Meta signature.
 3. Parse the incoming message.
 4. Identify the sender's WhatsApp ID.
 5. Extract the order ID.
-6. Find the order.
-7. Verify that the order belongs to the sender's stored phone number.
-8. Verify that the order is still eligible for confirmation.
+6. Find the corresponding order.
+7. Verify the sender against the stored customer phone number.
+8. Verify that the order is eligible for confirmation.
 9. Prevent duplicate processing.
 10. Send the order confirmation Flow.
 
-Never accept an order ID alone as proof of ownership.
+An order ID alone is not proof of order ownership.
 
-### 10.3 WhatsApp Flow
+## 34. WhatsApp Flow
 
-The Flow must display the complete order information.
+The Flow must display relevant order information:
 
-Required information:
 - Order ID.
-- Customer/order summary where appropriate.
-- All order items.
-- Product title.
-- Selected variant.
-- Quantity.
-- Unit price.
-- Line total.
+- Order summary.
+- Product titles.
+- Selected variants when applicable.
+- Quantities.
+- Unit prices.
+- Line totals.
 - Subtotal.
 - Total.
 - Currency.
-- Pickup fulfillment information when available.
-- Product images.
+- Pickup information where available.
+- Product images where supported.
 
-The Flow must provide two choices:
+The Flow must support:
 
 - `Accept`
 - `Reject`
 
-On completion:
-- Accept maps to `confirmed`.
-- Reject maps to `cancelled`.
+On valid completion:
+
+| Customer choice | Order status |
+|---|---|
+| Accept | `confirmed` |
+| Reject | `cancelled` |
 
 The backend must validate the response against the original order and customer.
 
-### 10.4 Flow images
+Accept must not trigger inventory validation or stock deduction.
 
-Use supported WhatsApp Flow components for images.
+### Flow constraints
 
-Investigate the current official Flow JSON version and supported image mechanisms before implementation.
-
-Potential options include:
-- RichText image rendering.
-- Image Carousel.
-- Image-capable selection components where applicable.
-
-Use stable, publicly accessible HTTPS image URLs where required.
-
-Do not assume that arbitrary HTML, CSS, or remote image components are supported in WhatsApp Flow.
-
-If the requested visual layout cannot be achieved inside a Flow, report the limitation and propose a compatible design. Do not silently omit product images.
-
-### 10.5 Two-choice interaction validation
-
-Validate whether the requested Accept and Reject presentation can be implemented as two distinct actions in the selected Flow design.
-
-A Flow may use selectable choices and a submission action rather than two native side-by-side reply buttons.
-
-If the business requires literal native reply buttons, a WhatsApp interactive button message supports up to three reply buttons and can use an image header. Present this as a technical alternative, not as an implementation of Flow.
-
-Do not change the confirmed Flow requirement without documenting the difference.
-
-### 10.6 Flow endpoint and webhook separation
-
-Do not confuse:
-- WhatsApp message webhook.
-- WhatsApp Flow data exchange endpoint.
-- Flow completion response.
-
-Implement the appropriate endpoints and processing responsibilities separately.
-
-For dynamic Flows:
-- Implement the HTTPS data exchange endpoint.
-- Follow Meta's current encryption and signature requirements.
+- Use currently supported official WhatsApp Flow components.
+- Verify supported image rendering.
+- Verify the selected Flow JSON version.
+- Separate message webhook processing from Flow data exchange.
+- Follow Meta encryption and signature requirements.
 - Bind Flow session data to the correct order and customer.
-- Return only data authorized for that Flow session.
-- Validate all completion data.
+- Validate completion data.
+- Use unguessable Flow tokens.
 
-Flow tokens must be unguessable and bound to the correct order/customer context.
+Do not assume arbitrary HTML, CSS, or remote components are supported.
 
-### 10.7 Webhook security
+If a requested layout is unsupported, document the limitation and propose a compatible alternative.
 
-Implement:
+## 35. Webhook Security
+
+Implement and verify:
+
 - GET subscription verification.
-- POST webhook event handling.
-- Meta signature verification using the configured app secret.
+- POST event handling.
+- Meta signature verification.
 - Idempotent event processing.
-- Safe logging.
-- Error handling.
-- Message status tracking.
 - Incoming message parsing.
 - Interactive response parsing.
 - Flow completion handling.
+- Message status tracking.
+- Safe logging.
+- Error handling.
 
-Do not trust unverified webhook requests.
+Reject unverified webhook requests.
 
-### 10.8 WhatsApp secrets
+## 36. WhatsApp Secrets
 
-Keep credentials on the backend only.
-
-Expected secrets include:
+Expected backend secrets, subject to actual implementation requirements:
 
 ```text
 WHATSAPP_ACCESS_TOKEN
@@ -659,118 +976,93 @@ WHATSAPP_API_VERSION
 WHATSAPP_FLOW_ID
 ```
 
-Use only the secrets actually needed by the implementation.
+Keep secrets on trusted backend environments.
 
-Do not expose these values through:
+Never expose WhatsApp credentials through:
+
 - Vite environment variables.
 - Browser JavaScript.
 - Public API responses.
 - Git commits.
 - Client logs.
 
-Use Firebase Functions secret management.
+Use Firebase Functions secret management where appropriate.
 
 ---
 
-# PART VIII — FIREBASE BACKEND
+# PART XIII — FIREBASE BACKEND AND SECURITY
 
-## 11. Cloud Functions
+## 37. Cloud Functions
 
-Existing Firebase Cloud Functions v2 must be audited and extended.
+Audit and extend the existing Firebase Cloud Functions architecture.
 
-Expected backend responsibilities:
+Expected responsibilities:
 
-- Create order.
-- Validate products and prices.
-- Validate checkout input.
-- Generate order IDs.
-- Send WhatsApp messages.
-- Receive WhatsApp webhook events.
-- Verify webhook signatures.
-- Process Flow data exchanges.
-- Process Accept/Reject responses.
-- Update order status.
-- Send order notifications.
-
-Use the existing `functions/` architecture where practical.
+- Secure order creation.
+- Catalog price retrieval and validation.
+- Checkout validation.
+- Order ID generation.
+- WhatsApp message sending.
+- WhatsApp webhook processing.
+- Signature verification.
+- Flow data exchange.
+- Accept/Reject processing.
+- Order status updates.
+- Order notifications.
+- Pickup timeout automation.
 
 Do not create duplicate functions with overlapping responsibilities.
 
-### Security requirements
+There must be no inventory or stock-related Cloud Functions.
 
-- Validate all input.
-- Enforce authentication for account-owned operations.
-- Support guest order creation securely.
-- Use Firebase App Check where appropriate.
-- Add rate limiting and abuse protection.
-- Restrict order reads and writes.
-- Keep administrative privileges server-side.
-- Never trust client-submitted prices.
-- Prevent unauthorized order status updates.
-- Avoid exposing internal error details.
+## 38. Firestore Security
 
-Guest checkout must not become unrestricted Firestore write access.
-
-Use server-side order creation and narrowly scoped read access.
-
-### Firestore rules
-
-The current rules deny all access.
-
-Create rules only after the data access model is understood.
+Audit existing rules before making changes.
 
 Rules must ensure:
-- Customers can access only their authorized account data.
-- Guest order access requires a secure authorization mechanism.
+
+- Customers access only authorized account data.
+- Guest order access uses secure authorization.
 - Customers cannot modify order totals.
-- Customers cannot change order status.
+- Customers cannot modify protected order status.
 - Customers cannot read other customers' orders.
-- Administrative operations are protected.
 - Sensitive WhatsApp information is not publicly readable.
+- Administrative access is appropriately restricted.
+- Guest checkout does not become unrestricted Firestore write access.
+
+Use trusted backend order creation.
 
 Use Firebase Admin SDK only in trusted backend environments.
 
+Do not assume Firestore Rules apply to Firebase Console or privileged Admin SDK operations.
+
+## 39. Additional Security
+
+- Validate all input.
+- Enforce authentication for account-owned operations.
+- Support secure guest checkout.
+- Use Firebase App Check where appropriate.
+- Apply rate limiting and abuse protection.
+- Restrict order reads and writes.
+- Keep administrative privileges in trusted environments.
+- Never trust client-submitted prices or totals.
+- Prevent unauthorized order status changes.
+- Avoid exposing internal error details.
+- Do not expose secrets.
+- Keep logs free of unnecessary personal data.
+
 ---
 
-# PART IX — ADMIN DASHBOARD
+# PART XIV — CUSTOMER UI AND UX
 
-## 12. Confirmed Admin Dashboard Requirements
-
-The Admin Dashboard is approved and must be implemented as a protected web dashboard.
-
-**Access:** Admin only. There is no Staff role or Staff access in the confirmed scope.
-
-**Login:** Firebase Email + Password.
-
-**Confirmed feature scope (A–H):**
-- Dashboard order statistics.
-- View order list and order details.
-- Update order status through valid backend-enforced transitions.
-- View customer information needed to manage orders.
-- Manage WhatsApp order confirmations and message state.
-- Manage products.
-- Manage payment methods, submitted proofs, and verification.
-- Manage pickup readiness and pickup completion.
-
-**Authorization requirements:**
-- Admin access must be granted through a trusted server-managed role or allowlist.
-- Never trust a role or admin flag supplied by the browser.
-- Do not allow customers to self-assign admin privileges.
-- Enforce admin authorization in backend operations and Firestore security rules.
-- Maintain an audit trail for sensitive admin actions.
-
-**Product management boundary:** The Supabase catalog remains the source of truth. Admin product management must use an authorized existing or newly designed Supabase management interface/API. Do not write duplicate product records into Firestore or expose Supabase service-role credentials to the browser. If no safe catalog write API exists, report that dependency as a GAP rather than bypassing it.
----
-
-# PART X — UI/UX REQUIREMENTS
-
-## 13. Design Direction
+## 40. Design Direction
 
 Use a premium, modern storefront inspired by the visual quality of Apple Store.
 
 Do not copy proprietary Apple website assets or claim the application is an official Apple Store.
 
-Design requirements:
+Requirements:
+
 - Mobile-first.
 - Responsive desktop layout.
 - Clean typography.
@@ -785,7 +1077,7 @@ Design requirements:
 - Error states.
 - Clear cart and checkout feedback.
 
-The design must prioritize shopping usability over decorative effects.
+Shopping usability takes priority over decorative effects.
 
 Language: English.
 
@@ -793,26 +1085,11 @@ Currency: MYR.
 
 Do not use fake product data in production UI.
 
+## 41. Single Customer Application Shell
 
----
+Use exactly one shared application layout for all customer-facing routes.
 
-# PART XI — MOBILE iOS UX/UI DESIGN SYSTEM
-
-## 14. Design Objective
-
-Implement a premium, mobile-first interface with interaction patterns inspired by native iOS applications.
-
-The experience must feel tactile, responsive, clear, and consistent on mobile devices while remaining usable on desktop.
-
-Use reusable interaction components rather than building one-off controls for each page.
-
-Do not copy Apple's proprietary assets or imply that this application is an official Apple Store.
-
-## 15. Single Application Shell — Mandatory
-
-Use exactly one shared application layout for all customer-facing routes and the Admin Dashboard.
-
-The root layout must follow this structure:
+Required structure:
 
 ```text
 RootApp
@@ -820,7 +1097,8 @@ RootApp
     ├── Header
     ├── MainContent
     └── BottomRegion
-        ├── BottomNav OR
+        ├── BottomNav
+        OR
         └── BottomAction
 ```
 
@@ -831,17 +1109,18 @@ Layout requirements:
 - Root maximum width is 500px.
 - Root height is 100%.
 - Root is centered horizontally.
-- Header appears naturally at the top of the layout.
-- MainContent uses the remaining available height with flex: 1 and is the scrollable region.
-- BottomNav or BottomAction appears naturally at the bottom of the layout.
+- Header appears naturally at the top.
+- MainContent uses remaining available height with `flex: 1`.
+- MainContent is the scrollable region.
+- BottomNav or BottomAction appears naturally at the bottom.
 - Do not use fixed, absolute, or sticky positioning for Header, MainContent, BottomNav, or BottomAction.
-- Do not create separate competing root shells for different routes.
-- Route changes must preserve the shared application shell.
-- BottomNav is the shared primary navigation component for routes that require primary navigation.
-- BottomAction is exclusively the page's primary action button (primary CTA), when that page has a relevant primary action—for example Add to Cart, Buy Now, or Place Order. It is not a navigation bar, a general action menu, or a container for multiple unrelated actions.
-- BottomAction is optional: omit it on pages that do not have a clear primary action. Never render a placeholder or disabled BottomAction merely to fill the bottom region.
-- Render BottomNav or BottomAction according to the current route and UX. Do not show both simultaneously unless a documented page requirement explicitly calls for both.
-- The Admin Dashboard must use the same root shell and layout constraints, with admin-appropriate navigation and actions.
+- Do not create competing root shells.
+- Route changes must preserve the shared shell.
+- BottomNav is the shared primary navigation component.
+- BottomAction is exclusively the page's primary CTA.
+- BottomAction is optional.
+- Do not show both BottomNav and BottomAction simultaneously unless a documented page requirement explicitly requires it.
+- Do not render a placeholder or disabled BottomAction merely to fill space.
 
 Recommended structural CSS:
 
@@ -884,15 +1163,19 @@ body,
 }
 ```
 
-This is the required layout contract. Adapt implementation details only when necessary for browser viewport behavior, while preserving the specified natural-flow structure. Safe-area padding may be applied using `env(safe-area-inset-*)`; it must not be used to turn the header or bottom region into fixed/absolute elements.
+Adapt only when necessary for browser viewport behavior while preserving the natural-flow structure.
 
-## 16. Mobile Interaction Kits
+Safe-area padding may use `env(safe-area-inset-*)`. It must not turn the shared header or bottom region into fixed or absolute elements.
 
-Build or adopt reusable, accessible components for the following interaction patterns:
+This shared shell applies to customer routes only. The separate Admin application has its own frontend scope.
 
-### 16.1 Bottom Sheet
+## 42. Mobile Interaction Components
 
-Use BottomSheet for mobile choices and contextual interactions, including:
+Build or adopt reusable accessible interaction components.
+
+### Bottom Sheet
+
+Use for:
 
 - Product size and color selection.
 - Product variants.
@@ -902,69 +1185,83 @@ Use BottomSheet for mobile choices and contextual interactions, including:
 - Payment proof actions.
 - Pickup information.
 - Order actions.
-- Confirmation prompts where a compact sheet is appropriate.
+- Confirmation prompts where appropriate.
 
 Behavior:
+
 - Slides up with restrained motion.
-- Rounded upper corners and clear visual hierarchy.
-- Dismissible through an explicit close control and backdrop interaction.
-- Support swipe-to-dismiss where it can be implemented accessibly.
+- Rounded upper corners.
+- Clear visual hierarchy.
+- Explicit close control.
+- Backdrop dismissal.
+- Accessible swipe-to-dismiss where implemented.
 - Prevent background interaction while modal.
-- Keep sheet content scrollable when it exceeds available height.
-- Respect device safe areas and on-screen keyboard.
-- Return focus to the invoking control when dismissed.
-- Support Escape on keyboard devices.
-- Use accessible dialog semantics and labels.
-- Do not lose a user's current selection when opening or closing the sheet.
+- Scrollable content when required.
+- Respect safe areas and virtual keyboard.
+- Restore focus to invoking control.
+- Support Escape.
+- Use accessible dialog semantics.
+- Preserve current selection when opening and closing.
 
-A BottomSheet may use an appropriate dialog/overlay layer. This does not authorize fixed or absolute positioning for the shared Header, MainContent, BottomNav, or BottomAction.
+BottomSheet may use an overlay or dialog layer. This does not authorize fixed or absolute positioning for the shared application shell.
 
-### 16.2 Action Sheet
+### Action Sheet
 
-Use ActionSheet for short lists of contextual actions, such as edit, remove, cancel, logout, and order management actions.
+Use for short contextual actions, such as:
+
+- Edit.
+- Remove.
+- Cancel.
+- Logout.
+- Order actions.
 
 Destructive actions must be visually distinct and require clear confirmation when irreversible.
 
-### 16.3 Picker and Select
+### Picker and Select
 
-Use native-feeling picker controls for simple selections, including quantity, size, color, and date/time when required.
+Use native-feeling controls for:
 
-Avoid tiny browser-native dropdowns for important mobile workflows. Use a BottomSheet-backed picker when it improves touch usability.
+- Quantity.
+- Size.
+- Color.
+- Date/time when required by a future approved requirement.
 
-### 16.4 Interactive Controls
+Use a BottomSheet-backed picker when it improves mobile usability.
 
-Provide reusable components or consistent patterns for:
+### Interactive Controls
+
+Provide reusable patterns for:
 
 - Search field.
 - Filter chips.
 - Segmented controls.
 - Toggle/switch.
 - Stepper and quantity selector.
-- Expandable/collapsible sections.
-- Swipe actions when discoverable and accessible.
+- Expandable sections.
+- Accessible swipe actions.
 - Toast or inline feedback.
 - Loading and skeleton states.
 - Empty and error states.
 
-All controls must have clear selected, disabled, loading, pressed, and error states as applicable.
+All controls must expose appropriate selected, disabled, loading, pressed, and error states.
 
-## 17. Touch, Accessibility, and Motion
+## 43. Touch, Accessibility, and Motion
 
 - Target touch areas should be at least 44 × 44 CSS pixels where practical.
 - Maintain sufficient contrast and readable typography.
-- Provide visible focus states for keyboard users.
+- Provide visible keyboard focus states.
 - Give icon-only controls accessible labels.
-- Do not rely on color alone to communicate state.
+- Do not rely on color alone.
 - Respect `prefers-reduced-motion`.
-- Keep animations short, purposeful, and non-blocking.
-- Avoid gesture-only actions; provide an accessible visible alternative.
+- Keep animations short and purposeful.
+- Avoid gesture-only actions.
 - Ensure sheets and dialogs work with keyboard, screen readers, and touch.
 - Avoid horizontal overflow at narrow mobile widths.
 - Verify behavior with the virtual keyboard open.
 
-## 18. Route-Level Application
+## 44. Customer Routes
 
-The same AppLayout must be reused for:
+The shared AppLayout must support:
 
 - Store / Home.
 - Product Listing.
@@ -975,99 +1272,80 @@ The same AppLayout must be reused for:
 - Order Confirmation.
 - Order History.
 - Account.
-- Admin Dashboard.
 
-Page-specific content belongs inside MainContent. The page's single primary CTA belongs in BottomAction when one exists; otherwise omit BottomAction. Shared navigation belongs in BottomNav.
+Page-specific content belongs inside MainContent.
 
-Do not duplicate headers, root containers, scroll containers, or bottom navigation implementations across route components.
+The page's single primary CTA belongs in BottomAction when one exists. Otherwise omit BottomAction.
 
-## 19. UX/UI Acceptance Criteria
+Shared primary navigation belongs in BottomNav.
 
-- Exactly one shared root AppLayout is used across routes.
-- Root uses flex column, width 100%, max-width 500px, and height 100%.
-- Header is naturally positioned at the top.
+Do not duplicate root containers, headers, scroll containers, or bottom navigation implementations across routes.
+
+## 45. UX/UI Acceptance Criteria
+
+- Exactly one shared customer AppLayout.
+- Root flex column, width 100%, max-width 500px, height 100%.
+- Header naturally positioned at top.
 - MainContent fills remaining space and scrolls independently.
-- BottomNav or, when the page has a primary CTA, BottomAction is naturally positioned at the bottom.
-- BottomAction contains only the page's primary action button and is omitted when no primary action exists.
-- Header, MainContent, BottomNav, and BottomAction do not use fixed, absolute, or sticky positioning.
-- No nested page layout creates a second competing viewport scroll region.
-- BottomSheet works on small mobile screens and with the keyboard open.
-- Selection controls visibly reflect the current value.
-- All interactive controls have accessible labels and appropriate touch targets.
-- Customer and Admin routes follow the same shell.
-- Responsive behavior is verified at narrow mobile widths and desktop widths.
-
+- BottomNav or BottomAction naturally positioned at bottom.
+- BottomAction contains only the primary CTA.
+- BottomAction omitted when no primary CTA exists.
+- Shared shell elements do not use fixed, absolute, or sticky positioning.
+- No competing nested viewport scroll regions.
+- BottomSheet works on small screens and with keyboard open.
+- Selection controls reflect current values.
+- Interactive controls have accessible labels.
+- Touch targets are appropriate.
+- Responsive behavior is verified on mobile and desktop.
 
 ---
 
-# PART XII — DEPLOYMENT
+# PART XV — HOSTING AND DEPLOYMENT
 
-## 20. Vercel + Firebase Architecture
+## 46. Current Hosting Policy
 
-Target architecture:
+**Current hosting: GitHub Pages.**
 
-```text
-Customer Browser
-       |
-       v
-React + Vite Frontend
-       |
-       +----------------------+
-       |                      |
-       v                      v
-Supabase Product API     Firebase Auth
-                              |
-                              v
-                       Firebase Backend
-                       Cloud Functions
-                              |
-               +--------------+--------------+
-               |              |              |
-               v              v              v
-           Firestore     WhatsApp API    Flow Endpoint
-                              |
-                              v
-                       Meta WhatsApp
-                              |
-                              v
-                           Customer
-```
+GitHub Pages remains the deployment target until the application is formally declared Production.
 
-Deployment responsibilities:
+Vercel is a future hosting option only.
 
-| Component | Target |
-|---|---|
-| React/Vite frontend | Vercel |
-| Authentication | Firebase Auth |
-| Orders | Cloud Firestore |
-| Backend API | Firebase Cloud Functions |
-| Product catalog | Existing Supabase Edge Function |
-| WhatsApp | Meta Cloud API |
-| Flow data exchange | Secure HTTPS backend endpoint |
+### GitHub Pages requirements
 
-### Vercel requirements
-
-- Connect the GitHub repository.
-- Configure the correct root directory.
-- Configure build command.
-- Configure output directory `dist`.
-- Configure required Vite environment variables.
-- Configure SPA routing fallback.
-- Verify preview deployments.
-- Verify production deployment.
+- Preserve the existing GitHub Pages workflow.
+- Audit the Vite base path.
 - Verify asset paths.
+- Verify SPA routing behavior.
+- Verify build output.
+- Verify deployment workflow.
+- Verify frontend environment configuration.
+- Verify Firebase connectivity.
+- Verify Supabase catalog API connectivity.
+- Verify deep links and refresh behavior.
 
-Vite must use `/` as the normal production base path on Vercel unless a specific deployment path is intentionally configured.
+Do not disable the current deployment before a replacement is authorized and verified.
 
-Review the existing GitHub Pages workflow and remove or disable conflicting deployment behavior only after verifying the target deployment configuration.
+## 47. Vercel Migration
 
-Do not assume that a Vercel project already exists.
+Vercel migration may proceed only after:
 
-### Environment variables
+1. Production has been formally declared.
+2. The user explicitly approves the migration.
+
+Until then:
+
+- Do not configure Vercel as the production host.
+- Do not remove GitHub Pages workflow.
+- Do not change the production Vite base path for Vercel.
+- Do not assume a Vercel project exists.
+
+If migration is approved later, prepare a separate migration plan and validate all deployment settings.
+
+## 48. Environment Variables
 
 Keep public frontend configuration separate from backend secrets.
 
-Existing frontend variables include:
+Potential frontend variables:
 
 ```text
 VITE_PRODUCTS_API_URL
@@ -1079,94 +1357,111 @@ VITE_FIREBASE_MESSAGING_SENDER_ID
 VITE_FIREBASE_APP_ID
 ```
 
-Do not put WhatsApp credentials in `VITE_` variables.
-
-Document every required variable in `.env.example` using placeholders only.
+Document required variables in `.env.example` using placeholders only.
 
 Never commit actual secrets.
 
+Never expose Meta WhatsApp credentials in frontend variables.
+
 ---
 
-# PART XIII — GAP ANALYSIS
+# PART XVI — GAP REGISTER
 
-## 21. Known GAP Register
+## 49. Known GAP Register
 
-The agent must revalidate this list before coding.
+Revalidate each item against the current repository before implementation.
 
 | ID | GAP | Priority | Required outcome |
 |---|---|---|---|
-| GAP-001 | No complete authentication experience | High | Firebase Auth UI and flows |
-| GAP-002 | No cart | High | Complete cart |
-| GAP-003 | No checkout | Critical | Guest and account checkout |
-| GAP-004 | No secure order creation | Critical | Backend-authoritative order creation |
-| GAP-005 | No complete order data model | Critical | Firestore order structure |
-| GAP-006 | Firestore rules deny all access | Critical | Secure access rules |
-| GAP-007 | No product detail experience | High | Detail and gallery |
-| GAP-008 | Product variants not fully supported | High | Inspect and implement compatible variant selection |
-| GAP-009 | No search/filter/sort | High | Catalog discovery |
-| GAP-010 | WhatsApp send function returns 501 | Critical | Working Cloud API integration |
-| GAP-011 | Webhook event processing incomplete | Critical | Secure webhook processing |
-| GAP-012 | No Flow integration | Critical | Dynamic order confirmation Flow |
-| GAP-013 | Flow image rendering unverified | High | Validate supported components |
-| GAP-014 | No Accept/Reject order processing | Critical | Idempotent status updates |
-| GAP-015 | No WhatsApp sender/order matching | Critical | E.164 and order ownership validation |
-| GAP-016 | Manual payment workflow | High | Implement Cash, Bank Transfer, DuitNow / QR; proof and Admin verification rules |
-| GAP-017 | Pickup workflow | High | Implement confirmed address, hours, notifications, 24-hour deadline and timeout cancellation |
-| GAP-018 | Admin dashboard | High | Implement Admin-only dashboard with confirmed A–H scope |
-| GAP-019 | shipped status does not fit normal pickup | Medium | Preserve status; do not use in normal pickup lifecycle |
-| GAP-026 | Admin product management API may not exist | High | Inspect Supabase write capabilities; never bypass catalog source of truth |
-| GAP-027 | Pickup timeout automation | High | Implement scheduled, idempotent backend cancellation |
-| GAP-028 | Paid order cancelled by pickup timeout | High | Preserve payment record and create manual refund follow-up |
-| GAP-020 | No complete automated test suite | High | Unit, integration, and E2E tests |
-| GAP-021 | Vercel deployment not configured | High | Vercel production configuration |
-| GAP-022 | Vite base path uses GitHub Pages path | High | Correct Vercel base |
-| GAP-023 | Existing GitHub Pages deployment may conflict | Medium | Verify and reconcile |
-| GAP-024 | Production secrets and configuration unverified | Critical | Safe configuration and verification |
-| GAP-025 | Customer order tracking not defined | Medium | Recommend secure tracking approach |
+| GAP-001 | Customer authentication incomplete | High | Firebase Auth experience |
+| GAP-002 | Cart incomplete | High | Functional cart |
+| GAP-003 | Checkout incomplete | Critical | Guest and authenticated checkout |
+| GAP-004 | Secure order creation incomplete | Critical | Backend-authoritative order creation |
+| GAP-005 | Firestore order data model incomplete | Critical | Secure order structure |
+| GAP-006 | Firestore access rules need validation | Critical | Secure customer and guest access |
+| GAP-007 | Product detail experience incomplete | High | Product detail and gallery |
+| GAP-008 | Product variant behavior needs validation | High | Compatible catalog variant handling |
+| GAP-009 | Search/filter/sort incomplete | High | Catalog discovery |
+| GAP-010 | WhatsApp sending function incomplete | Critical | Cloud API integration |
+| GAP-011 | Webhook event processing incomplete | Critical | Secure event handling |
+| GAP-012 | WhatsApp Flow integration incomplete | Critical | Dynamic order confirmation |
+| GAP-013 | Flow image rendering unverified | High | Verify supported components |
+| GAP-014 | Accept/Reject processing incomplete | Critical | Idempotent order status updates |
+| GAP-015 | Sender/order matching incomplete | Critical | Verify customer ownership |
+| GAP-016 | Payment proof storage and verification workflow incomplete | High | Define secure storage and operational verification |
+| GAP-017 | Pickup workflow incomplete | High | Pickup status, deadline and notifications |
+| GAP-018 | Pickup timeout automation incomplete | High | Idempotent 24-hour cancellation |
+| GAP-019 | Paid order cancellation follow-up incomplete | High | Preserve payment history and manual refund follow-up |
+| GAP-020 | Customer order tracking needs validation | Medium | Secure guest and registered order access |
+| GAP-021 | Automated test coverage incomplete | High | Unit, integration and E2E tests |
+| GAP-022 | GitHub Pages deployment requires verification | High | Reliable deployment |
+| GAP-023 | Production configuration unverified | Critical | Secure configuration |
+| GAP-024 | Error logging and monitoring incomplete | Medium | Operational observability |
+| GAP-025 | Documentation incomplete | Medium | Maintainable technical documentation |
+| GAP-026 | Manual Firebase Console operational audit procedure incomplete | Medium | Restricted access and documented manual status operations |
+| GAP-027 | Customer mobile UX/UI implementation incomplete | High | Shared layout and interaction system |
 
 Do not mark a GAP as resolved merely because a file or function exists. Verify its behavior.
 
+### Explicitly excluded GAPs
+
+The following are excluded because Unlimited Stock is confirmed:
+
+- Inventory model.
+- Product-to-inventory mapping.
+- Initial stock configuration.
+- Atomic stock deduction.
+- Insufficient-stock handling.
+- Inventory synchronization.
+- Inventory transaction history.
+- Stock reservation.
+- Stock validation.
+- Inventory-related Cloud Functions.
+- Inventory-related tests.
+
+Do not reintroduce these items into the implementation plan.
+
+### Out-of-scope items
+
+- Admin Dashboard frontend.
+- Admin frontend routes.
+- Admin login UI.
+- Admin order-management UI.
+- Admin payment-verification UI.
+- Admin product-management UI.
+- Inventory management.
+- Stock management.
+- Courier delivery.
+- Marketplace functionality.
+
 ---
 
-# PART XIV — OPEN BUSINESS DECISIONS
+# PART XVII — IMPLEMENTATION PLAN
 
-## 22. Remaining Decisions and Implementation Constraints
+## 50. Execution Phases
 
-The Admin Dashboard, payment methods, pickup location, pickup hours, pickup scheduling, pickup deadline, and timeout action have been decided. Do not ask the user to decide these again.
-
-### A. Payment details still requiring implementation-level validation
-
-The payment methods are confirmed as Cash, Bank Transfer, and DuitNow / QR. Bank Transfer and DuitNow / QR require proof and Admin verification; Cash is collected at pickup. Detailed bank account and QR payment values must come from verified business configuration and must not be invented.
-
-### B. Pickup details still requiring implementation-level validation
-
-The pickup address, daily 10:00–22:00 MYT hours, no customer-selected appointment at checkout, Admin contact, 24-hour deadline, and automatic cancellation are confirmed. Any exceptional closure calendar or special pickup instructions must be sourced from the business, not invented.
-
-### C. WhatsApp destination
----
-
-# PART XV — IMPLEMENTATION PLAN
-
-## 23. Execution Phases
-
-### Phase 0 — Re-Audit
+### Phase 0 — Repository Audit
 
 Tasks:
-- Read all repository files.
-- Inspect the current branch and working tree.
-- Inspect all dependencies.
-- Inspect the current Supabase product API contract.
+
+- Read repository files.
+- Inspect current branch and working tree.
+- Inspect dependencies.
+- Inspect Supabase product API contract.
 - Inspect Firebase configuration.
 - Inspect Firestore rules and indexes.
-- Inspect all Cloud Functions.
-- Inspect the existing GitHub Pages workflow.
-- Inspect current Vercel project configuration if accessible.
+- Inspect Cloud Functions.
+- Inspect GitHub Pages workflow.
+- Inspect current tests.
+- Inspect existing documentation.
 - Identify uncommitted changes.
 
 Deliver:
-- Updated repository map.
+
+- Repository map.
 - Existing behavior report.
-- Confirmed GAP register.
+- Confirmed requirement mapping.
+- Updated GAP register.
 - Risk register.
 
 Do not overwrite user changes.
@@ -1174,53 +1469,63 @@ Do not overwrite user changes.
 ### Phase 1 — Architecture and Data Design
 
 Tasks:
+
 - Define customer and guest identity handling.
 - Define secure order creation.
-- Define order snapshots.
+- Define product snapshots.
 - Define order lifecycle.
-- Define payment state separately.
+- Define payment records.
 - Define WhatsApp order correlation.
-- Define webhook and Flow endpoint responsibilities.
+- Define webhook and Flow responsibilities.
 - Define Firestore rules and indexes.
 - Define environment variables.
+- Define manual Firebase Console operating procedure.
 
 Deliver:
-- Final technical architecture.
+
+- Technical architecture.
 - Firestore data model.
 - API contracts.
 - Security model.
+- Operational procedure.
 
-Do not change production data.
+Do not add inventory architecture.
 
-### Phase 2 — Frontend Foundation
+### Phase 2 — Customer Frontend Foundation
 
 Tasks:
-- Establish Vercel-compatible Vite configuration.
-- Improve application layout.
+
+- Establish shared customer AppLayout.
 - Implement premium responsive storefront.
 - Implement catalog search/filter/sort.
 - Implement product details.
-- Implement variant selection.
+- Implement compatible variant selection.
 - Implement cart.
+- Implement reusable BottomNav and BottomAction.
+- Implement mobile interaction components.
 
 Acceptance:
-- No mock production products.
+
+- No fake production products.
 - No broken routes.
 - No incorrect image paths.
 - No console-breaking errors.
+- Responsive UI verified.
 
 ### Phase 3 — Authentication
 
 Tasks:
+
 - Registration.
 - Login.
 - Logout.
 - Password reset.
-- Auth state.
-- Protected account routes.
+- Authentication state.
+- Protected customer routes.
 - Guest checkout compatibility.
 
 Acceptance:
+
 - Guests can shop and checkout.
 - Registered customers can log in and checkout.
 - Account data is not exposed to other customers.
@@ -1228,83 +1533,92 @@ Acceptance:
 ### Phase 4 — Order and Checkout Backend
 
 Tasks:
-- Implement server-side order creation.
-- Validate product prices and availability.
-- Validate variants and quantities.
+
+- Implement secure order creation.
+- Validate product identity.
+- Validate catalog variants.
+- Validate quantity format.
+- Validate product prices.
 - Calculate totals on backend.
 - Generate order IDs.
 - Store immutable order snapshots.
 - Implement idempotency.
 - Implement secure guest order access.
-- Add Firestore indexes and rules.
+- Add required Firestore indexes and rules.
 
 Acceptance:
+
 - A successful checkout creates exactly one valid order.
 - Failed order creation does not initiate WhatsApp.
 - Browser-submitted totals cannot override backend calculations.
 - Customers cannot update protected order fields.
+- No stock validation or deduction occurs.
 
 ### Phase 5 — WhatsApp Integration
 
 Tasks:
-- Complete WhatsApp send function.
+
+- Complete message sending.
 - Complete webhook verification.
 - Verify incoming webhook signatures.
-- Parse incoming customer messages.
-- Match order ID to the sender's phone number.
+- Parse incoming messages.
+- Match sender to order.
 - Implement duplicate-event protection.
 - Implement Flow sending.
-- Implement Flow data exchange endpoint.
-- Implement Flow response processing.
+- Implement Flow data exchange.
+- Implement Flow completion processing.
 - Update order status for Accept/Reject.
 - Record message IDs and delivery state.
 
 Acceptance:
-- No WhatsApp secret is exposed to the frontend.
+
+- No WhatsApp secret is exposed to frontend.
 - Invalid webhook signatures are rejected.
 - Unknown orders are not confirmed.
 - A customer cannot confirm another customer's order.
 - Repeated webhook events do not duplicate state changes.
 - Accept results in `confirmed`.
 - Reject results in `cancelled`.
+- No inventory processing occurs.
 
-### Phase 6 — Order Notifications
-
-Tasks:
-- Customer order notification.
-- Admin notification.
-- Order confirmation.
-- Customer support entry point.
-
-Use only approved message templates or message types appropriate to the current WhatsApp messaging rules.
-
-Respect the applicable customer service window and template requirements.
-
-### Phase 7 — Admin Dashboard
+### Phase 6 — Payment and Pickup Workflow
 
 Tasks:
-- Implement Admin-only login using Firebase Email + Password.
-- Implement trusted Admin authorization; no Staff role.
-- Implement dashboard statistics.
-- Implement order list and detail views.
-- Implement valid order status management.
-- Implement customer information views with least-privilege access.
-- Implement WhatsApp confirmation management.
-- Implement payment proof review and verification.
-- Implement pickup readiness and completion management.
-- Implement product management only through an authorized Supabase catalog write path.
-- Add admin action audit history.
+
+- Define payment proof storage design.
+- Implement payment record handling.
+- Support payment proof references.
+- Preserve payment status separately from order status.
+- Document the authorized payment verification process.
+- Implement pickup readiness handling.
+- Implement 24-hour timeout.
+- Implement cancellation reason.
+- Preserve payment history.
+- Implement required customer notifications.
+
+Do not implement an Admin Dashboard in this repository.
+
+### Phase 7 — Customer Order Access and Notifications
+
+Tasks:
+
+- Customer order history.
+- Secure guest order access.
+- Order detail view.
+- Order status display.
+- Order notifications.
+- WhatsApp support entry point.
 
 Acceptance:
-- Non-admin users cannot access admin routes or backend actions.
-- Admin privilege cannot be assigned by client-side input.
-- All sensitive actions are authorized and audited.
-- Product changes preserve Supabase as the catalog source of truth.
 
+- Customer can access only authorized orders.
+- Guest access uses secure authorization.
+- Customer cannot query all orders.
 
 ### Phase 8 — Quality Assurance
 
 Tasks:
+
 - Type checking.
 - Linting.
 - Unit tests.
@@ -1320,22 +1634,27 @@ Tasks:
 
 Fix failures before declaring readiness.
 
-### Phase 9 — Vercel Deployment Preparation
+### Phase 9 — GitHub Pages Verification
 
 Tasks:
-- Configure Vercel.
-- Configure environment variables.
+
 - Verify build settings.
+- Verify Vite base path.
+- Verify asset paths.
 - Verify SPA routing.
+- Verify GitHub Actions.
+- Verify frontend environment configuration.
 - Verify Firebase connectivity.
-- Verify production API URLs.
-- Reconcile the legacy GitHub Pages workflow.
-- Verify preview deployment.
+- Verify Supabase product API connectivity.
+- Verify deployed customer experience.
+
+Do not migrate to Vercel without explicit approval after Production declaration.
 
 ### Phase 10 — Production Readiness
 
 Verify:
-- Production frontend build.
+
+- Frontend build.
 - Firebase configuration.
 - Firestore rules.
 - Backend deployment.
@@ -1343,47 +1662,60 @@ Verify:
 - Webhook subscription.
 - Flow publication.
 - Order creation.
-- WhatsApp customer confirmation.
+- WhatsApp confirmation.
 - Order status update.
+- Payment workflow.
+- Pickup timeout.
 - Error logging.
 - Recovery and rollback procedure.
 
-Do not send real customer messages or perform risky production operations without the required authorization.
+Do not send real customer messages or perform risky production operations without authorization.
 
 ---
 
-# PART XVI — TESTING & ACCEPTANCE
+# PART XVIII — TESTING AND ACCEPTANCE
 
-## 24. Required Test Scenarios
+## 51. Catalog Tests
 
-### Catalog
 - API success.
 - API failure.
 - Empty catalog.
-- Missing product image.
-- Invalid product price.
+- Missing image.
+- Invalid price.
 - Search.
 - Filter.
 - Sort.
-- Variant availability.
+- Variant selection.
+- Catalog response compatibility.
 
-### Authentication
+No inventory quantity tests are required.
+
+Catalog availability semantics must be tested separately if they affect storefront presentation.
+
+## 52. Authentication Tests
+
 - Registration.
 - Login.
 - Invalid password.
 - Password reset.
 - Logout.
 - Guest checkout without login.
+- Authentication state persistence.
 
-### Cart
+## 53. Cart Tests
+
 - Add item.
 - Remove item.
 - Change quantity.
 - Change variant.
-- Product becomes unavailable.
+- Invalid quantity format.
 - Price changes before checkout.
+- Product data changes before checkout.
 
-### Checkout
+Do not create stock-related tests.
+
+## 54. Checkout Tests
+
 - Valid guest checkout.
 - Valid authenticated checkout.
 - Invalid phone.
@@ -1393,47 +1725,45 @@ Do not send real customer messages or perform risky production operations withou
 - Price tampering.
 - Duplicate submission.
 - Backend failure.
-- WhatsApp link generation after successful persistence.
+- WhatsApp continuation after successful persistence.
 
-### Orders
-- Initial status pending.
-- Accept changes status to confirmed.
-- Reject changes status to cancelled.
-- Normal pickup transitions through processing and ready_for_pickup.
-- Completion before deadline changes status to completed.
-- A still-ready order is automatically cancelled after 24 hours.
-- A completed order is never cancelled by the timeout job.
-- Paid order cancellation preserves payment history and flags manual refund handling.
-- Invalid transition is rejected.
-- Duplicate response and scheduled-job execution are idempotent.
-- Another customer's order cannot be accessed.
+## 55. Order Tests
 
-### Payment
-- Cash payment is recorded only when collected at pickup.
-- Bank Transfer proof upload and Admin verification.
-- DuitNow / QR proof upload and Admin verification.
-- Customer cannot mark their own payment as verified.
+- Initial status is `pending`.
+- Accept changes status to `confirmed`.
+- Reject changes status to `cancelled`.
+- Normal pickup transitions through `processing` and `ready_for_pickup`.
+- Completion before deadline changes status to `completed`.
+- Eligible order is cancelled after 24 hours.
+- Completed order is never cancelled by timeout.
+- Paid order cancellation preserves payment history.
+- Duplicate webhook processing is idempotent.
+- Unauthorized order access is rejected.
+- Invalid order transition is rejected by the appropriate trusted process.
+
+## 56. Payment Tests
+
+- Cash recorded when collected.
+- Bank Transfer proof handling.
+- DuitNow / QR proof handling.
+- Customer cannot verify their own payment.
 - Payment state remains separate from order status.
 - Pickup timeout does not automatically refund a paid order.
+- Proof storage authorization is verified.
 
-### Pickup
-- Correct pickup address and operating hours are displayed.
-- No mandatory pickup slot is requested at checkout.
-- Admin can mark an order ready for pickup.
-- WhatsApp and order-page notifications are triggered.
-- 24-hour deadline is calculated from server time.
-- Scheduled timeout cancels only eligible orders.
-- Admin can see timeout cancellation and payment follow-up.
+## 57. Pickup Tests
 
-### Admin
-- Admin login.
-- Non-admin access denied.
-- All A–H dashboard capabilities are tested.
-- Admin actions are audited.
-- Product management cannot bypass Supabase catalog authority.
+- Correct pickup address and operating hours.
+- No mandatory appointment selection during checkout.
+- Order becomes ready for pickup.
+- Customer notification is triggered.
+- Deadline uses server time.
+- Timeout cancels only eligible orders.
+- Completed orders remain completed.
+- Payment history is preserved after timeout cancellation.
 
+## 58. WhatsApp Tests
 
-### WhatsApp
 - Webhook verification.
 - Valid signature.
 - Invalid signature.
@@ -1448,97 +1778,133 @@ Do not send real customer messages or perform risky production operations withou
 - Reject response.
 - Flow completion replay.
 
-### Security
+## 59. Security Tests
+
 - Guest cannot query all orders.
-- Customer cannot read another customer's order.
+- Customer cannot access another customer's order.
 - Customer cannot change totals.
-- Customer cannot change order status.
+- Customer cannot change protected order status.
 - No WhatsApp secret in frontend bundles.
 - No secrets in Git history.
 - No unrestricted administrative access.
+- Firebase Console access is appropriately restricted.
+- Payment proof cannot be accessed by unauthorized customers.
 
-### Deployment
-- Vercel build succeeds.
+## 60. UI/UX Tests
+
+- Shared customer AppLayout is used.
+- Mobile layout maximum width is correct.
+- MainContent scrolls independently.
+- BottomNav and BottomAction are not simultaneously displayed unless explicitly required.
+- BottomAction contains only the primary CTA.
+- BottomSheet works on small screens.
+- Virtual keyboard does not break the layout.
+- Controls are accessible.
+- Reduced-motion preference is respected.
+- No horizontal overflow.
+- Mobile and desktop responsive behavior is verified.
+
+## 61. Deployment Tests
+
+- GitHub Pages build succeeds.
 - Deep links work.
 - Assets load.
 - Firebase Auth works.
-- Product API works.
+- Supabase product API works.
 - Backend endpoints are reachable.
-- Production configuration is correct.
+- Production configuration is correct when authorized.
 
 ---
 
-# PART XVII — DEFINITION OF DONE
+# PART XIX — DEFINITION OF DONE
 
-## 25. Production Readiness Criteria
-
-The application is not complete merely because it builds.
+## 62. Feature Completion
 
 A feature is complete only when:
-- Its implementation exists.
-- Its expected behavior is tested.
+
+- Implementation exists.
+- Expected behavior is tested.
 - Error cases are handled.
 - Authorization is verified.
 - No mock behavior remains in production paths.
 - Documentation is updated.
 
-The project is production-ready only when:
+## 63. Production Readiness Criteria
+
+The application is production-ready only when:
 
 1. Customer storefront works.
-2. Catalog data is correctly retrieved from Supabase.
-3. Search, filtering, sorting, details, and variants work.
-4. Guest checkout works.
-5. Registered customer checkout works.
-6. Orders are securely persisted in Firestore.
-7. Backend validates prices and totals.
-8. WhatsApp order initiation works.
-9. Incoming webhook verification works.
-10. Order/customer matching works.
-11. WhatsApp Flow works with the intended order information.
-12. Product images are displayed through supported Flow components.
-13. Accept and Reject update the correct order.
-14. Firestore security rules are tested.
-15. Production build succeeds.
-16. Vercel deployment is verified.
-17. Environment variables are documented.
-18. No secrets are exposed.
-19. Known business decisions and limitations are documented.
+2. Supabase catalog integration works.
+3. Product search, filtering, sorting, and details work.
+4. Product variants work according to actual catalog data.
+5. Cart works.
+6. Guest checkout works.
+7. Registered customer checkout works.
+8. Orders are securely persisted in Firestore.
+9. Backend validates prices and totals.
+10. WhatsApp order initiation works.
+11. Incoming webhook verification works.
+12. Order/customer matching works.
+13. WhatsApp Flow works.
+14. Accept and Reject update the correct order.
+15. No inventory processing is present.
+16. Payment workflow is handled correctly.
+17. Pickup lifecycle and timeout work.
+18. Firestore security rules are tested.
+19. Customer order access is secure.
+20. Mobile UX/UI acceptance criteria pass.
+21. GitHub Pages deployment is verified.
+22. Environment variables are documented.
+23. No secrets are exposed.
+24. Known limitations are documented.
 
-If an unresolved business decision blocks a feature, report it as a blocker. Do not invent a policy to make the checklist appear complete.
+Do not claim production readiness based only on a successful build.
 
 ---
 
-# PART XVIII — EXECUTION RULES
+# PART XX — ENGINEERING RULES
 
-## 26. Source of Truth
+## 64. Source of Truth
 
 Use this priority:
 
-1. Explicit user-confirmed business requirements in this document.
-2. Current repository implementation and existing data contracts.
+1. Explicit user-confirmed requirements in this document.
+2. Existing repository implementation and data contracts.
 3. Official Firebase documentation.
 4. Official Meta WhatsApp Business Platform documentation.
-5. Official Vercel documentation.
-6. Other reliable technical references.
+5. Official Supabase documentation.
+6. Official GitHub Pages documentation.
+7. Other reliable technical references.
 
-Do not use assumptions as a substitute for source-of-truth validation.
+Do not replace source-of-truth validation with assumptions.
 
-## 27. Scope Protection
+## 65. Scope Protection
 
-- Single-store only.
+Confirmed scope:
+
+- Single-store e-commerce.
 - MYR currency.
 - English UI.
+- Guest and registered checkout.
 - Manual payment.
 - Pickup fulfillment.
-- Guest and registered checkout.
-- Existing Supabase product catalog remains the source of truth.
-- Firebase stores customer/order data.
-- WhatsApp Cloud API handles messaging and confirmation.
-- Vercel hosts the frontend.
+- Unlimited Stock.
+- Supabase product catalog.
+- Firebase customer and order backend.
+- Meta WhatsApp Cloud API.
+- Customer-facing frontend only.
+- Separate administrative frontend.
+- Manual administrative status management through Firebase Console.
+- GitHub Pages hosting until Production declaration.
+- Vercel only after explicit approval.
 
 Do not add unrelated business features.
 
-## 28. Engineering Standards
+Do not reintroduce inventory or stock management.
+
+Do not add an Admin Dashboard to this repository.
+
+## 66. Engineering Standards
 
 - TypeScript strict mode.
 - Reusable components.
@@ -1553,28 +1919,30 @@ Do not add unrelated business features.
 - No fake production data.
 - No unnecessary dependencies.
 
-Preserve existing code where it is correct. Refactor only when justified by a concrete requirement or defect.
+Preserve existing code where correct.
 
-## 29. Git Workflow
+Do not rename existing fields, endpoints, collections, functions, or status values without an approved reason.
 
-- Work on a dedicated implementation branch when practical.
-- Keep changes focused and reviewable.
-- Do not overwrite user changes.
-- Run tests before committing.
+## 67. Git Workflow
+
+- Audit before editing.
+- Preserve user changes.
+- Keep changes focused.
 - Use descriptive commit messages.
-- Provide a summary of changed files.
+- Run relevant tests before committing.
 - Do not force-push.
 - Do not delete branches or tags without authorization.
 - Use pull requests when appropriate.
+- Report changed files and verification evidence.
 
-## 30. Final Handover
+## 68. Final Handover
 
 At completion, provide:
 
 1. Executive summary.
 2. Implemented features.
 3. Updated architecture.
-4. Database collections and rules.
+4. Firestore collections and rules.
 5. Cloud Functions and endpoints.
 6. WhatsApp integration details.
 7. Flow behavior and limitations.
@@ -1588,26 +1956,27 @@ At completion, provide:
 15. Rollback instructions.
 
 Clearly distinguish:
+
 - Implemented.
 - Tested.
 - Deployed.
 - Verified in production.
-- Not yet configured.
-- Blocked by missing authorization or business decisions.
+- Not configured.
+- Blocked.
 
 Never claim production readiness without verifying the complete customer order lifecycle.
 
 ---
 
-# PART XIX — FIRST EXECUTION INSTRUCTION
+# PART XXI — FIRST EXECUTION INSTRUCTION
 
-## 31. Start Here
+## 69. Start Here
 
 Begin with Phase 0.
 
-Read the complete repository and inspect its current state before modifying files.
+Read and audit the complete repository before modifying files.
 
-Then produce:
+Produce:
 
 1. Repository audit.
 2. Current architecture.
@@ -1615,16 +1984,14 @@ Then produce:
 4. Updated GAP register.
 5. Security and production risk assessment.
 6. Implementation task breakdown.
-7. Unresolved business decisions.
+7. Remaining unresolved decisions.
 
-After the audit, proceed autonomously with non-destructive implementation tasks that do not depend on unresolved business policies.
+Do not begin implementation until explicitly approved.
 
-Do not stop for routine approvals.
+Do not reintroduce inventory management.
 
-Implement the confirmed Admin Dashboard scope without asking for another business approval.
+Do not implement an Admin Dashboard in this repository.
 
-Do not invent bank account details, QR payment payloads, special closure schedules, or pickup instructions that were not supplied.
+Do not migrate hosting to Vercel without explicit approval after Production declaration.
 
-Do not perform destructive production operations or send real WhatsApp messages without authorization.
-
-**Mission:** Complete `applestoree/app` as a secure, tested, maintainable, premium single-store e-commerce application, using Vercel, Firebase, Supabase product data, and Meta WhatsApp Cloud API.
+**Mission:** Complete `applestoree/app` as a secure, tested, maintainable, premium single-store customer e-commerce application using React, Vite, TypeScript, Firebase, Supabase product data, and Meta WhatsApp Cloud API, with Unlimited Stock and no inventory management.
