@@ -2,8 +2,8 @@
 # AI E-Commerce Product & Engineering Agent
 **Repository:** `applestoree/app`  
 **Branch:** `main`  
-**Version:** 1.0  
-**Status:** Final PRD Baseline — Implementation Not Yet Started  
+**Version:** 1.1  
+**Status:** Finalized PRD v1.1 — Implementation Not Yet Started  
 **Application:** Single-Store E-Commerce  
 **Frontend Hosting:** Vercel  
 **Backend:** Firebase  
@@ -172,7 +172,7 @@ The actual product payload and variant representation must be inspected before i
 | Visual design | Premium |
 | Hosting | Vercel |
 | Backend | Firebase |
-| Admin dashboard | Undecided |
+| Admin dashboard | Admin-only web dashboard; scope A–H confirmed |
 
 Do not introduce multi-store, marketplace, seller accounts, or multi-tenant architecture.
 
@@ -330,44 +330,44 @@ Use idempotency protection to prevent duplicate orders caused by retries or repe
 
 ### 7.6 Manual Payment
 
-Payment is manual.
+Payment is manual. No payment gateway is approved or required.
 
-Do not integrate a payment gateway or collect card information.
+Confirmed payment methods:
+- Cash — customer pays at the store during pickup.
+- Bank Transfer — customer submits transfer proof; Admin verifies it.
+- DuitNow / QR — customer submits payment proof; Admin verifies it.
 
-The following business details remain undecided:
-- Whether customers pay at pickup or through a manual transfer.
-- Payment instructions.
-- Payment verification process.
-- When an order is considered paid.
+Rules:
+- Bank Transfer and DuitNow / QR require proof of payment.
+- Only Admin can verify or reject submitted payment proof.
+- Cash is recorded as paid when collected at pickup.
+- Whether an order may enter preparation before payment verification depends on the payment method; enforce the configured workflow without inventing a universal rule.
+- Keep payment state separate from order fulfillment status.
+- Never mark a manual transfer or QR payment as paid merely because a customer uploaded an image.
+- Store payment method, proof reference, verification actor, verification timestamp, and audit history securely.
+- Do not collect or store card details.
 
-Keep payment state separate from order fulfillment status.
+Recommended payment states (validate exact transitions during implementation): unpaid, proof_submitted, pending_verification, paid, rejected, refund_required, refunded.
 
-Recommended separate field:
-
-`payment_status`
-
-Suggested values may include:
-- `unpaid`
-- `pending_verification`
-- `paid`
-- `refunded`
-
-These are implementation recommendations, not confirmed business decisions. Finalize the exact values after inspecting the payment workflow.
-
+A pickup timeout or cancellation must not silently refund a paid order. Preserve payment records and flag the case for Admin to handle a manual refund separately.
 ### 7.7 Pickup
 
-Pickup is the confirmed fulfillment method.
+Pickup is the only confirmed fulfillment method. Do not implement courier delivery.
 
-Do not implement courier integration as an assumed requirement.
+**Pickup location:** The Exchange TRX — L1.40, The Exchange TRX, Persiaran TRX, Tun Razak Exchange, 55188 Kuala Lumpur, Federal Territory of Kuala Lumpur, Malaysia.
 
-The following information remains unresolved:
-- Pickup location.
-- Pickup operating hours.
-- Pickup instructions.
-- Whether appointment or pickup scheduling is required.
+**Operating hours:** Every day, 10:00–22:00 MYT.
 
-Keep the data model extensible without implementing unsupported shipping features.
+**Scheduling and customer contact:**
+- Customers do not select a pickup date/time during checkout.
+- Admin contacts the customer to coordinate pickup.
+- When an order becomes ready_for_pickup, notify the customer through WhatsApp and show the status on the order page.
+- The pickup deadline is 24 hours from the server timestamp when the order enters ready_for_pickup.
+- If the order is not completed within that 24-hour period, the backend automatically changes it to cancelled with a reason such as pickup_timeout.
+- The timeout job must use server time, be idempotent, and re-check the current status before cancellation so it cannot cancel an order already completed or otherwise changed.
+- Do not automatically refund a paid order. Preserve payment records and create an Admin follow-up for manual refund handling.
 
+Do not invent additional pickup locations, appointment slots, or operating-hour exceptions.
 ---
 
 # PART V — ORDER DATA MODEL
@@ -444,34 +444,41 @@ Use a random, secure order lookup token if guest order lookup is required. An or
 
 ## 9. Confirmed Order Statuses
 
-The exact confirmed list is:
+The previously confirmed statuses remain, and ready_for_pickup is now an explicitly approved additional status:
 
 ```text
 pending
 confirmed
 processing
+ready_for_pickup
 shipped
 completed
 cancelled
 ```
 
+Do not remove or rename any status. ready_for_pickup is used for the confirmed pickup workflow. shipped remains supported for compatibility with the original approved status list but is not a normal pickup transition.
+
 Do not rename or silently remove any confirmed status.
 
-Recommended normal pickup lifecycle:
+Confirmed pickup lifecycle:
 
 ```text
 pending
-   |
-   | Customer accepts
+   | Customer accepts through WhatsApp Flow
    v
 confirmed
-   |
    v
 processing
-   |
    v
-completed
+ready_for_pickup
+   | Customer notified; 24-hour deadline starts
+   +---- customer collects ----> completed
+   |
+   +---- 24-hour timeout ------> cancelled (pickup_timeout)
 ```
+
+The backend must set ready_at and deadline_at using server timestamps. A scheduled backend job must cancel only orders still in ready_for_pickup after the deadline. The job must be idempotent and must preserve payment history.
+
 
 If the customer rejects:
 
@@ -727,33 +734,32 @@ Use Firebase Admin SDK only in trusted backend environments.
 
 # PART IX — ADMIN DASHBOARD
 
-## 12. Unresolved Business Decision
+## 12. Confirmed Admin Dashboard Requirements
 
-Admin dashboard scope is explicitly undecided.
+The Admin Dashboard is approved and must be implemented as a protected web dashboard.
 
-Do not treat an admin dashboard as an already approved requirement.
+**Access:** Admin only. There is no Staff role or Staff access in the confirmed scope.
 
-Recommended option:
+**Login:** Firebase Email + Password.
 
-A minimal protected web dashboard with:
-- Admin login.
-- Order list.
-- Order detail.
-- Customer information.
-- Order status management.
-- Pickup information.
-- WhatsApp confirmation status.
-- Order search and filtering.
+**Confirmed feature scope (A–H):**
+- Dashboard order statistics.
+- View order list and order details.
+- Update order status through valid backend-enforced transitions.
+- View customer information needed to manage orders.
+- Manage WhatsApp order confirmations and message state.
+- Manage products.
+- Manage payment methods, submitted proofs, and verification.
+- Manage pickup readiness and pickup completion.
 
-Recommended authorization:
-- Firebase Authentication.
-- Server-managed admin role or trusted allowlist.
-- No client-controlled admin role assignment.
+**Authorization requirements:**
+- Admin access must be granted through a trusted server-managed role or allowlist.
+- Never trust a role or admin flag supplied by the browser.
+- Do not allow customers to self-assign admin privileges.
+- Enforce admin authorization in backend operations and Firestore security rules.
+- Maintain an audit trail for sensitive admin actions.
 
-Before implementing this dashboard, report the scope, access model, and impact for confirmation.
-
-Continue implementing the customer storefront and backend order infrastructure independently of this unresolved dashboard decision.
-
+**Product management boundary:** The Supabase catalog remains the source of truth. Admin product management must use an authorized existing or newly designed Supabase management interface/API. Do not write duplicate product records into Firestore or expose Supabase service-role credentials to the browser. If no safe catalog write API exists, report that dependency as a GAP rather than bypassing it.
 ---
 
 # PART X — UI/UX REQUIREMENTS
@@ -899,10 +905,13 @@ The agent must revalidate this list before coding.
 | GAP-013 | Flow image rendering unverified | High | Validate supported components |
 | GAP-014 | No Accept/Reject order processing | Critical | Idempotent status updates |
 | GAP-015 | No WhatsApp sender/order matching | Critical | E.164 and order ownership validation |
-| GAP-016 | Manual payment policy incomplete | High | Obtain business decision |
-| GAP-017 | Pickup policy incomplete | High | Obtain business decision |
-| GAP-018 | Admin dashboard undecided | Medium | Present recommendation and await decision |
-| GAP-019 | `shipped` status does not fit normal pickup | Medium | Preserve and document semantics |
+| GAP-016 | Manual payment workflow | High | Implement Cash, Bank Transfer, DuitNow / QR; proof and Admin verification rules |
+| GAP-017 | Pickup workflow | High | Implement confirmed address, hours, notifications, 24-hour deadline and timeout cancellation |
+| GAP-018 | Admin dashboard | High | Implement Admin-only dashboard with confirmed A–H scope |
+| GAP-019 | shipped status does not fit normal pickup | Medium | Preserve status; do not use in normal pickup lifecycle |
+| GAP-026 | Admin product management API may not exist | High | Inspect Supabase write capabilities; never bypass catalog source of truth |
+| GAP-027 | Pickup timeout automation | High | Implement scheduled, idempotent backend cancellation |
+| GAP-028 | Paid order cancelled by pickup timeout | High | Preserve payment record and create manual refund follow-up |
 | GAP-020 | No complete automated test suite | High | Unit, integration, and E2E tests |
 | GAP-021 | Vercel deployment not configured | High | Vercel production configuration |
 | GAP-022 | Vite base path uses GitHub Pages path | High | Correct Vercel base |
@@ -916,50 +925,19 @@ Do not mark a GAP as resolved merely because a file or function exists. Verify i
 
 # PART XIII — OPEN BUSINESS DECISIONS
 
-## 16. Decisions That Must Not Be Invented
+## 16. Remaining Decisions and Implementation Constraints
 
-The following are not yet confirmed:
+The Admin Dashboard, payment methods, pickup location, pickup hours, pickup scheduling, pickup deadline, and timeout action have been decided. Do not ask the user to decide these again.
 
-### A. Admin dashboard
+### A. Payment details still requiring implementation-level validation
 
-Recommended: minimal protected dashboard.
+The payment methods are confirmed as Cash, Bank Transfer, and DuitNow / QR. Bank Transfer and DuitNow / QR require proof and Admin verification; Cash is collected at pickup. Detailed bank account and QR payment values must come from verified business configuration and must not be invented.
 
-Do not implement it until the user confirms the scope.
+### B. Pickup details still requiring implementation-level validation
 
-### B. Manual payment
+The pickup address, daily 10:00–22:00 MYT hours, no customer-selected appointment at checkout, Admin contact, 24-hour deadline, and automatic cancellation are confirmed. Any exceptional closure calendar or special pickup instructions must be sourced from the business, not invented.
 
-Need to establish:
-- Payment method.
-- Payment timing.
-- Payment verification.
-- Customer-facing instructions.
-
-Do not add a payment gateway.
-
-### C. Pickup
-
-Need to establish:
-- Pickup address.
-- Pickup hours.
-- Pickup instructions.
-- Scheduling requirements.
-
-### D. WhatsApp destination
-
-Configured target:
-
-`+1 555-486-1783`
-
-Verify that this number is registered and usable with the intended WhatsApp Business account.
-
-### E. Flow presentation
-
-Validate the desired two-choice interaction and product image layout against the currently supported Meta Flow components.
-
-Do not silently replace the Flow with a normal interactive message.
-
-The agent may complete all unrelated implementation work while these decisions remain open.
-
+### C. WhatsApp destination
 ---
 
 # PART XIV — IMPLEMENTATION PLAN
@@ -1097,15 +1075,27 @@ Use only approved message templates or message types appropriate to the current 
 
 Respect the applicable customer service window and template requirements.
 
-### Phase 7 — Admin Decision
+### Phase 7 — Admin Dashboard
 
-Present:
-- Recommended admin dashboard scope.
-- Required roles.
-- Security implications.
-- Implementation impact.
+Tasks:
+- Implement Admin-only login using Firebase Email + Password.
+- Implement trusted Admin authorization; no Staff role.
+- Implement dashboard statistics.
+- Implement order list and detail views.
+- Implement valid order status management.
+- Implement customer information views with least-privilege access.
+- Implement WhatsApp confirmation management.
+- Implement payment proof review and verification.
+- Implement pickup readiness and completion management.
+- Implement product management only through an authorized Supabase catalog write path.
+- Add admin action audit history.
 
-Continue with other work while awaiting this decision.
+Acceptance:
+- Non-admin users cannot access admin routes or backend actions.
+- Admin privilege cannot be assigned by client-side input.
+- All sensitive actions are authorized and audited.
+- Product changes preserve Supabase as the catalog source of truth.
+
 
 ### Phase 8 — Quality Assurance
 
@@ -1201,12 +1191,42 @@ Do not send real customer messages or perform risky production operations withou
 - WhatsApp link generation after successful persistence.
 
 ### Orders
-- Initial status `pending`.
-- Accept changes status to `confirmed`.
-- Reject changes status to `cancelled`.
+- Initial status pending.
+- Accept changes status to confirmed.
+- Reject changes status to cancelled.
+- Normal pickup transitions through processing and ready_for_pickup.
+- Completion before deadline changes status to completed.
+- A still-ready order is automatically cancelled after 24 hours.
+- A completed order is never cancelled by the timeout job.
+- Paid order cancellation preserves payment history and flags manual refund handling.
 - Invalid transition is rejected.
-- Duplicate response is idempotent.
+- Duplicate response and scheduled-job execution are idempotent.
 - Another customer's order cannot be accessed.
+
+### Payment
+- Cash payment is recorded only when collected at pickup.
+- Bank Transfer proof upload and Admin verification.
+- DuitNow / QR proof upload and Admin verification.
+- Customer cannot mark their own payment as verified.
+- Payment state remains separate from order status.
+- Pickup timeout does not automatically refund a paid order.
+
+### Pickup
+- Correct pickup address and operating hours are displayed.
+- No mandatory pickup slot is requested at checkout.
+- Admin can mark an order ready for pickup.
+- WhatsApp and order-page notifications are triggered.
+- 24-hour deadline is calculated from server time.
+- Scheduled timeout cancels only eligible orders.
+- Admin can see timeout cancellation and payment follow-up.
+
+### Admin
+- Admin login.
+- Non-admin access denied.
+- All A–H dashboard capabilities are tested.
+- Admin actions are audited.
+- Product management cannot bypass Supabase catalog authority.
+
 
 ### WhatsApp
 - Webhook verification.
@@ -1396,9 +1416,9 @@ After the audit, proceed autonomously with non-destructive implementation tasks 
 
 Do not stop for routine approvals.
 
-Do not implement an admin dashboard until its scope is confirmed.
+Implement the confirmed Admin Dashboard scope without asking for another business approval.
 
-Do not invent payment or pickup policies.
+Do not invent bank account details, QR payment payloads, special closure schedules, or pickup instructions that were not supplied.
 
 Do not perform destructive production operations or send real WhatsApp messages without authorization.
 
