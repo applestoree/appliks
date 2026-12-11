@@ -987,7 +987,8 @@ Do not duplicate headers, root containers, scroll containers, or bottom navigati
 - Root uses flex column, width 100%, max-width 500px, and height 100%.
 - Header is naturally positioned at the top.
 - MainContent fills remaining space and scrolls independently.
-- BottomNav or BottomAction is naturally positioned at the bottom.
+- BottomNav or, when the page has a primary CTA, BottomAction is naturally positioned at the bottom.
+- BottomAction contains only the page's primary action button and is omitted when no primary action exists.
 - Header, MainContent, BottomNav, and BottomAction do not use fixed, absolute, or sticky positioning.
 - No nested page layout creates a second competing viewport scroll region.
 - BottomSheet works on small mobile screens and with the keyboard open.
