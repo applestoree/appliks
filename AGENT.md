@@ -2,8 +2,8 @@
 # AI E-Commerce Product & Engineering Agent
 **Repository:** `applestoree/app`  
 **Branch:** `main`  
-**Version:** 1.1  
-**Status:** Finalized PRD v1.1 — Implementation Not Yet Started  
+**Version:** 1.2  
+**Status:** Finalized PRD v1.2 — UX/UI System Added; Implementation Not Yet Started  
 **Application:** Single-Store E-Commerce  
 **Frontend Hosting:** Vercel  
 **Backend:** Firebase  
@@ -793,11 +793,212 @@ Currency: MYR.
 
 Do not use fake product data in production UI.
 
+
 ---
 
-# PART XI — DEPLOYMENT
+# PART XI — MOBILE iOS UX/UI DESIGN SYSTEM
 
-## 14. Vercel + Firebase Architecture
+## 14. Design Objective
+
+Implement a premium, mobile-first interface with interaction patterns inspired by native iOS applications.
+
+The experience must feel tactile, responsive, clear, and consistent on mobile devices while remaining usable on desktop.
+
+Use reusable interaction components rather than building one-off controls for each page.
+
+Do not copy Apple's proprietary assets or imply that this application is an official Apple Store.
+
+## 15. Single Application Shell — Mandatory
+
+Use exactly one shared application layout for all customer-facing routes and the Admin Dashboard.
+
+The root layout must follow this structure:
+
+```text
+RootApp
+└── AppLayout
+    ├── Header
+    ├── MainContent
+    └── BottomRegion
+        ├── BottomNav OR
+        └── BottomAction
+```
+
+Layout requirements:
+
+- Root is a flex column.
+- Root width is 100%.
+- Root maximum width is 500px.
+- Root height is 100%.
+- Root is centered horizontally.
+- Header appears naturally at the top of the layout.
+- MainContent uses the remaining available height with flex: 1 and is the scrollable region.
+- BottomNav or BottomAction appears naturally at the bottom of the layout.
+- Do not use fixed, absolute, or sticky positioning for Header, MainContent, BottomNav, or BottomAction.
+- Do not create separate competing root shells for different routes.
+- Route changes must preserve the shared application shell.
+- Use BottomNav for primary navigation screens and BottomAction for context-specific actions such as product purchase or checkout. Render the appropriate one for the current route; do not stack both unless the UX explicitly requires it.
+- The Admin Dashboard must use the same root shell and layout constraints, with admin-appropriate navigation and actions.
+
+Recommended structural CSS:
+
+```css
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 500px;
+  height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.app-header {
+  flex: 0 0 auto;
+}
+
+.main-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bottom-nav,
+.bottom-action {
+  flex: 0 0 auto;
+}
+```
+
+This is the required layout contract. Adapt implementation details only when necessary for browser viewport behavior, while preserving the specified natural-flow structure. Safe-area padding may be applied using `env(safe-area-inset-*)`; it must not be used to turn the header or bottom region into fixed/absolute elements.
+
+## 16. Mobile Interaction Kits
+
+Build or adopt reusable, accessible components for the following interaction patterns:
+
+### 16.1 Bottom Sheet
+
+Use BottomSheet for mobile choices and contextual interactions, including:
+
+- Product size and color selection.
+- Product variants.
+- Catalog filters.
+- Sorting options.
+- Payment method selection.
+- Payment proof actions.
+- Pickup information.
+- Order actions.
+- Confirmation prompts where a compact sheet is appropriate.
+
+Behavior:
+- Slides up with restrained motion.
+- Rounded upper corners and clear visual hierarchy.
+- Dismissible through an explicit close control and backdrop interaction.
+- Support swipe-to-dismiss where it can be implemented accessibly.
+- Prevent background interaction while modal.
+- Keep sheet content scrollable when it exceeds available height.
+- Respect device safe areas and on-screen keyboard.
+- Return focus to the invoking control when dismissed.
+- Support Escape on keyboard devices.
+- Use accessible dialog semantics and labels.
+- Do not lose a user's current selection when opening or closing the sheet.
+
+A BottomSheet may use an appropriate dialog/overlay layer. This does not authorize fixed or absolute positioning for the shared Header, MainContent, BottomNav, or BottomAction.
+
+### 16.2 Action Sheet
+
+Use ActionSheet for short lists of contextual actions, such as edit, remove, cancel, logout, and order management actions.
+
+Destructive actions must be visually distinct and require clear confirmation when irreversible.
+
+### 16.3 Picker and Select
+
+Use native-feeling picker controls for simple selections, including quantity, size, color, and date/time when required.
+
+Avoid tiny browser-native dropdowns for important mobile workflows. Use a BottomSheet-backed picker when it improves touch usability.
+
+### 16.4 Interactive Controls
+
+Provide reusable components or consistent patterns for:
+
+- Search field.
+- Filter chips.
+- Segmented controls.
+- Toggle/switch.
+- Stepper and quantity selector.
+- Expandable/collapsible sections.
+- Swipe actions when discoverable and accessible.
+- Toast or inline feedback.
+- Loading and skeleton states.
+- Empty and error states.
+
+All controls must have clear selected, disabled, loading, pressed, and error states as applicable.
+
+## 17. Touch, Accessibility, and Motion
+
+- Target touch areas should be at least 44 × 44 CSS pixels where practical.
+- Maintain sufficient contrast and readable typography.
+- Provide visible focus states for keyboard users.
+- Give icon-only controls accessible labels.
+- Do not rely on color alone to communicate state.
+- Respect `prefers-reduced-motion`.
+- Keep animations short, purposeful, and non-blocking.
+- Avoid gesture-only actions; provide an accessible visible alternative.
+- Ensure sheets and dialogs work with keyboard, screen readers, and touch.
+- Avoid horizontal overflow at narrow mobile widths.
+- Verify behavior with the virtual keyboard open.
+
+## 18. Route-Level Application
+
+The same AppLayout must be reused for:
+
+- Store / Home.
+- Product Listing.
+- Product Detail.
+- Search.
+- Cart.
+- Checkout.
+- Order Confirmation.
+- Order History.
+- Account.
+- Admin Dashboard.
+
+Page-specific content belongs inside MainContent. Page-specific primary actions belong in BottomAction when appropriate. Shared navigation belongs in BottomNav.
+
+Do not duplicate headers, root containers, scroll containers, or bottom navigation implementations across route components.
+
+## 19. UX/UI Acceptance Criteria
+
+- Exactly one shared root AppLayout is used across routes.
+- Root uses flex column, width 100%, max-width 500px, and height 100%.
+- Header is naturally positioned at the top.
+- MainContent fills remaining space and scrolls independently.
+- BottomNav or BottomAction is naturally positioned at the bottom.
+- Header, MainContent, BottomNav, and BottomAction do not use fixed, absolute, or sticky positioning.
+- No nested page layout creates a second competing viewport scroll region.
+- BottomSheet works on small mobile screens and with the keyboard open.
+- Selection controls visibly reflect the current value.
+- All interactive controls have accessible labels and appropriate touch targets.
+- Customer and Admin routes follow the same shell.
+- Responsive behavior is verified at narrow mobile widths and desktop widths.
+
+
+---
+
+# PART XIII — DEPLOYMENT
+
+## 20. Vercel + Firebase Architecture
 
 Target architecture:
 
@@ -884,7 +1085,7 @@ Never commit actual secrets.
 
 # PART XII — GAP ANALYSIS
 
-## 15. Known GAP Register
+## 21. Known GAP Register
 
 The agent must revalidate this list before coding.
 
@@ -923,9 +1124,9 @@ Do not mark a GAP as resolved merely because a file or function exists. Verify i
 
 ---
 
-# PART XIII — OPEN BUSINESS DECISIONS
+# PART XIV — OPEN BUSINESS DECISIONS
 
-## 16. Remaining Decisions and Implementation Constraints
+## 22. Remaining Decisions and Implementation Constraints
 
 The Admin Dashboard, payment methods, pickup location, pickup hours, pickup scheduling, pickup deadline, and timeout action have been decided. Do not ask the user to decide these again.
 
@@ -940,9 +1141,9 @@ The pickup address, daily 10:00–22:00 MYT hours, no customer-selected appointm
 ### C. WhatsApp destination
 ---
 
-# PART XIV — IMPLEMENTATION PLAN
+# PART XV — IMPLEMENTATION PLAN
 
-## 17. Execution Phases
+## 23. Execution Phases
 
 ### Phase 0 — Re-Audit
 
@@ -1147,9 +1348,9 @@ Do not send real customer messages or perform risky production operations withou
 
 ---
 
-# PART XV — TESTING & ACCEPTANCE
+# PART XVI — TESTING & ACCEPTANCE
 
-## 18. Required Test Scenarios
+## 24. Required Test Scenarios
 
 ### Catalog
 - API success.
@@ -1263,9 +1464,9 @@ Do not send real customer messages or perform risky production operations withou
 
 ---
 
-# PART XVI — DEFINITION OF DONE
+# PART XVII — DEFINITION OF DONE
 
-## 19. Production Readiness Criteria
+## 25. Production Readiness Criteria
 
 The application is not complete merely because it builds.
 
@@ -1303,9 +1504,9 @@ If an unresolved business decision blocks a feature, report it as a blocker. Do 
 
 ---
 
-# PART XVII — EXECUTION RULES
+# PART XVIII — EXECUTION RULES
 
-## 20. Source of Truth
+## 26. Source of Truth
 
 Use this priority:
 
@@ -1318,7 +1519,7 @@ Use this priority:
 
 Do not use assumptions as a substitute for source-of-truth validation.
 
-## 21. Scope Protection
+## 27. Scope Protection
 
 - Single-store only.
 - MYR currency.
@@ -1333,7 +1534,7 @@ Do not use assumptions as a substitute for source-of-truth validation.
 
 Do not add unrelated business features.
 
-## 22. Engineering Standards
+## 28. Engineering Standards
 
 - TypeScript strict mode.
 - Reusable components.
@@ -1350,7 +1551,7 @@ Do not add unrelated business features.
 
 Preserve existing code where it is correct. Refactor only when justified by a concrete requirement or defect.
 
-## 23. Git Workflow
+## 29. Git Workflow
 
 - Work on a dedicated implementation branch when practical.
 - Keep changes focused and reviewable.
@@ -1362,7 +1563,7 @@ Preserve existing code where it is correct. Refactor only when justified by a co
 - Do not delete branches or tags without authorization.
 - Use pull requests when appropriate.
 
-## 24. Final Handover
+## 30. Final Handover
 
 At completion, provide:
 
@@ -1394,9 +1595,9 @@ Never claim production readiness without verifying the complete customer order l
 
 ---
 
-# PART XVIII — FIRST EXECUTION INSTRUCTION
+# PART XIX — FIRST EXECUTION INSTRUCTION
 
-## 25. Start Here
+## 31. Start Here
 
 Begin with Phase 0.
 
