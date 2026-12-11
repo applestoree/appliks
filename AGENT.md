@@ -996,7 +996,7 @@ Do not duplicate headers, root containers, scroll containers, or bottom navigati
 
 ---
 
-# PART XIII — DEPLOYMENT
+# PART XII — DEPLOYMENT
 
 ## 20. Vercel + Firebase Architecture
 
@@ -1083,7 +1083,7 @@ Never commit actual secrets.
 
 ---
 
-# PART XII — GAP ANALYSIS
+# PART XIII — GAP ANALYSIS
 
 ## 21. Known GAP Register
 
